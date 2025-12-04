@@ -1,4 +1,4 @@
-@model List<Biblioteka.Models.Book>
+@model List<CartItemViewModel>
 
 @{
     ViewData["Title"] = "Koszyk";
@@ -7,12 +7,29 @@
 
 <h1>Twój koszyk</h1>
 
-@if (Model == null || !Model.Any())
+@if (TempData["CartMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (TempData["CartError"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@{
+    var hasItems = Model != null && Model.Any();
+    var totalBooks = hasItems ? Model.Sum(item => item.Quantity) : 0;
+}
+
+@if (!hasItems)
 {
     <p>Twój koszyk jest pusty.</p>
 }
 else
 {
+    <p>Łącznie książek w koszyku: <strong>@totalBooks</strong></p>
+
     <div class="table-wrapper">
         <table class="book-table">
             <thead>
@@ -20,18 +37,32 @@ else
                     <th>Tytuł</th>
                     <th>Autor</th>
                     <th>ISBN</th>
+                    <th>Ilość</th>
                     <th>Usuń</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var book in Model)
+                @foreach (var item in Model)
                 {
                     <tr>
-                        <td>@book.Title</td>
-                        <td>@book.Author</td>
-                        <td>@book.ISBN</td>
+                        <td>@item.Book.Title</td>
+                        <td>@item.Book.Author</td>
+                        <td>@item.Book.ISBN</td>
                         <td>
-                            <form method="post" asp-action="Remove" asp-route-id="@book.Id">
+                            <form method="post" asp-action="UpdateQuantity" asp-route-id="@item.Book.Id" class="quantity-form">
+                                @Html.AntiForgeryToken()
+                                <input type="number"
+                                       name="quantity"
+                                       min="0"
+                                       max="@item.Book.Stock"
+                                       value="@item.Quantity"
+                                       class="quantity-input" />
+                                <button type="submit">Zmień</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form method="post" asp-action="Remove" asp-route-id="@item.Book.Id">
+                                @Html.AntiForgeryToken()
                                 <button type="submit">Usuń</button>
                             </form>
                         </td>
@@ -42,6 +73,7 @@ else
     </div>
 
     <form method="post" asp-action="Confirm">
+        @Html.AntiForgeryToken()
         <button type="submit" class="btn btn-primary">Potwierdź wypożyczenie</button>
     </form>
 }

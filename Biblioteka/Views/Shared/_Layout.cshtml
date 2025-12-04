@@ -11,7 +11,7 @@
         <nav>
             <a asp-controller="Home" asp-action="Index">Home</a> |
             <a asp-controller="Books" asp-action="Index">Książki</a> |
-            <a asp-controller="Cart" asp-action="Index">Koszyk</a>
+            @await Component.InvokeAsync("CartSummary")
         </nav>
     </header>
 
