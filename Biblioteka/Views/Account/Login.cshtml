@@ -1,4 +1,45 @@
+@model Biblioteka.ViewModels.Account.LoginViewModel
+
 @{
-ViewData["Title"] = "Logowanie";
+    ViewData["Title"] = "Logowanie";
+    Layout = "_Layout";
 }
+
 <h1>Zaloguj się</h1>
+
+@if (TempData["Message"] is string info)
+{
+    <div class="alert alert-info">@info</div>
+}
+
+<form asp-action="Login" method="post">
+    @Html.AntiForgeryToken()
+
+    <div>
+        <label asp-for="UserNameOrEmail"></label>
+        <input asp-for="UserNameOrEmail" />
+        <span asp-validation-for="UserNameOrEmail" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Password"></label>
+        <input asp-for="Password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label>
+            <input asp-for="RememberMe" />
+            @Html.DisplayNameFor(m => m.RememberMe)
+        </label>
+    </div>
+
+    <button type="submit">Zaloguj</button>
+</form>
+
+<p>
+    Nie masz konta?
+    <a asp-controller="Account" asp-action="Register">Zarejestruj się</a>
+</p>
+
+<partial name="_ValidationScriptsPartial" />

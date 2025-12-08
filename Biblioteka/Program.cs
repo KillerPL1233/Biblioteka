@@ -22,6 +22,12 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<LibraryDbContext>()
 .AddDefaultTokenProviders();
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -59,7 +65,8 @@ using (var scope = app.Services.CreateScope())
             Email = adminEmail,
             EmailConfirmed = true,
             FirstName = "Admin",
-            LastName = "System"
+            LastName = "System",
+            IsApproved = true
         };
 
         var createResult = userManager.CreateAsync(admin, "Admin!234").GetAwaiter().GetResult();

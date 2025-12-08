@@ -9,9 +9,24 @@
 <body>
     <header>
         <nav>
-            <a asp-controller="Home" asp-action="Index">Home</a> |
-            <a asp-controller="Books" asp-action="Index">Książki</a> |
-            <a asp-controller="Cart" asp-action="Index">Koszyk</a>
+            <a href="/Home/Index">Home</a> |
+            <a href="/Books/Index">Książki</a> |
+            <a href="/Cart/Index">Koszyk</a> |
+            @if (User.Identity?.IsAuthenticated ?? false)
+            {
+                <span>Witaj, @User.Identity.Name!</span>
+                <form id="logoutForm" action="/Account/Logout" method="post" style="display:none">
+                    @Html.AntiForgeryToken()
+                </form>
+                <a href="#" onclick="document.getElementById('logoutForm').submit(); return false;">
+                    Wyloguj
+                </a>
+            }
+            else
+            {
+                <a href="/Account/Login">Zaloguj </a>
+                <a href="/Account/Register">Rejestracja</a>
+            }
         </nav>
     </header>
 
@@ -24,5 +39,6 @@
     </footer>
 
     <script src="~/js/site.js"></script>
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

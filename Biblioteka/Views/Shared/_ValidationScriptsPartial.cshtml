@@ -1,0 +1,19 @@
+﻿@* Plik: Views/Shared/_ValidationScriptsPartial.cshtml *@
+@section Scripts {
+    <environment include="Development">
+        <script src="~/lib/jquery/dist/jquery.js"></script>
+        <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+        <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+                integrity="sha256-/xUj+3OJ+Y9NfVJ1nGLyRRO+EayrI1xr2aNU6TvGQ0c="
+                crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"
+                integrity="sha512-rsIYssA4G+2ZjV4ckxC1d5fIAGiMPGNKk8Z36M9u1WZq5/tOf+k3MXU+EoUUVdq8+lZQhwF7y0s4b0f5u94jYg=="
+                crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-5YrPhdLC4YXv5yE4x2kSFOa2wsc5aV7uKpGkGe18F3vT5F0k0pY5Xh/lNHs0ok+eW90vZ3YF9Jd1N0R/2R3m5A=="
+                crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    </environment>
+}

@@ -148,3 +148,80 @@ footer {
         color: var(--primary); /* opcjonalnie efekt hover */
         text-decoration: underline; /* delikatne podkreœlenie przy najechaniu */
     }
+/* Formularze logowania i rejestracji */
+form {
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
+}
+
+    form div {
+        margin-bottom: 1rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    form label {
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    form input[type="text"],
+    form input[type="password"],
+    form input[type="email"] {
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 1rem;
+    }
+
+    form input[type="checkbox"] {
+        width: auto;
+        margin-right: 0.5rem;
+    }
+
+    form span.text-danger {
+        color: #d9534f;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    /* Przycisk logowania/rejestracji */
+    form button[type="submit"],
+    form .btn {
+        background-color: var(--primary);
+        color: white;
+        padding: 10px 16px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+    }
+
+        form button[type="submit"]:hover,
+        form .btn:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+    /* Linki w formularzu */
+    form p,
+    form a {
+        font-size: 0.9rem;
+        color: var(--primary);
+    }
+
+        form a:hover {
+            text-decoration: underline;
+        }
+
+    /* Checkbox + tekst w jednej linii */
+    form div input[type="checkbox"] + label {
+        display: inline-block;
+        font-weight: normal;
+        margin-left: 4px;
+    }

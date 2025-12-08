@@ -1,0 +1,54 @@
+@model List<Biblioteka.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Użytkownicy";
+    Layout = "_Layout";
+}
+
+<h1>Użytkownicy</h1>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+<table class="book-table">
+    <thead>
+        <tr>
+            <th>Login</th>
+            <th>Email</th>
+            <th>Imię</th>
+            <th>Nazwisko</th>
+            <th>Zatwierdzony</th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.UserName</td>
+                <td>@user.Email</td>
+                <td>@user.FirstName</td>
+                <td>@user.LastName</td>
+                <td>@(user.IsApproved ? "Tak" : "Nie")</td>
+                <td>
+                    @if (!user.IsApproved)
+                    {
+                        <form asp-action="Approve" method="post" style="display:inline" asp-route-id="@user.Id">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Zatwierdź</button>
+                        </form>
+
+                        <form asp-action="Reject" method="post" style="display:inline" asp-route-id="@user.Id">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Odrzuć</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+

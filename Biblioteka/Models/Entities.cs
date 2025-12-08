@@ -9,6 +9,9 @@ namespace Biblioteka.Models
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
 
+        // Czy konto zostało zatwierdzone przez administratora
+        public bool IsApproved { get; set; } = false;
+
         public ICollection<Rental> Rentals { get; set; } = new List<Rental>();
         public ICollection<SearchHistory> SavedSearches { get; set; } = new List<SearchHistory>();
     }
