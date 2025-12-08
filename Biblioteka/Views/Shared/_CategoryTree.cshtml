@@ -1,0 +1,54 @@
+@model Biblioteka.Models.Category
+@using Biblioteka.Models
+
+@{
+    var selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+    var selectedTagIds = ViewBag.SelectedTagIds as int[] ?? Array.Empty<int>();
+    var level = ViewBag.Level as int? ?? 0;
+}
+
+@{
+    var isSelected = selectedCategoryId == Model.Id;
+    var indent = level * 20;
+    
+    // Build URL with tagIds as query parameters
+    string BuildCategoryUrl(int? catId, int[] tagIds)
+    {
+        var routeValues = new Dictionary<string, object>();
+        if (catId.HasValue)
+            routeValues["categoryId"] = catId.Value;
+        
+        var baseUrl = Url.Action("Index", "Books", routeValues);
+        var queryParams = new List<string>();
+        
+        if (tagIds != null && tagIds.Length > 0)
+        {
+            queryParams.AddRange(tagIds.Select(t => $"tagIds={t}"));
+        }
+        
+        if (queryParams.Any())
+        {
+            return baseUrl + (baseUrl.Contains("?") ? "&" : "?") + string.Join("&", queryParams);
+        }
+        
+        return baseUrl;
+    }
+}
+
+<div style="margin-left: @(indent)px;">
+    <a href="@BuildCategoryUrl(Model.Id, selectedTagIds)"
+       class="@(isSelected ? "active" : "")"
+       style="display: block; padding: 0.5rem; text-decoration: none; color: #333; @(isSelected ? "background: #e7f3ff; font-weight: bold;" : "")">
+        @Model.Name
+    </a>
+</div>
+
+@if (Model.Children?.Any() == true)
+{
+    @foreach (var child in Model.Children)
+    {
+        ViewBag.Level = level + 1;
+        @await Html.PartialAsync("_CategoryTree", child)
+    }
+}
+
