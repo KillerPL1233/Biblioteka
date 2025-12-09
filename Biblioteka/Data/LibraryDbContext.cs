@@ -16,6 +16,7 @@ namespace Biblioteka.Data
         public DbSet<Rental> Rentals { get; set; }
         public DbSet<QueueEntry> QueueEntries { get; set; }
         public DbSet<SearchHistory> SearchHistories { get; set; }
+        public DbSet<SystemSettings> SystemSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

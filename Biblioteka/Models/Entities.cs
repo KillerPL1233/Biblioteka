@@ -90,6 +90,7 @@ namespace Biblioteka.Models
         public DateTime? PickupBy { get; set; }
         public DateTime? RentedAt { get; set; }
         public DateTime? DueAt { get; set; }
+        public DateTime? ReturnedAt { get; set; }
         public decimal? FineAmount { get; set; }
         public RentalState State { get; set; }
     }
@@ -113,5 +114,37 @@ namespace Biblioteka.Models
         public ApplicationUser ApplicationUser { get; set; }
         public string Query { get; set; }
         public DateTime SavedAt { get; set; }
+    }
+
+    /// <summary>
+    /// Ustawienia systemowe biblioteki - limity wypożyczeń
+    /// </summary>
+    public class SystemSettings
+    {
+        public int Id { get; set; }
+        /// <summary>
+        /// Maksymalna liczba jednocześnie wypożyczonych książek
+        /// </summary>
+        public int MaxRentedBooks { get; set; } = 5;
+        
+        /// <summary>
+        /// Maksymalna liczba książek oczekujących na odbiór
+        /// </summary>
+        public int MaxWaitingPickupBooks { get; set; } = 3;
+        
+        /// <summary>
+        /// Łączny limit (wypożyczone + oczekujące na odbiór)
+        /// </summary>
+        public int MaxTotalBooks { get; set; } = 7;
+        
+        /// <summary>
+        /// Data ostatniej aktualizacji ustawień
+        /// </summary>
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        
+        /// <summary>
+        /// ID użytkownika, który ostatnio zaktualizował ustawienia
+        /// </summary>
+        public string? UpdatedByUserId { get; set; }
     }
 }

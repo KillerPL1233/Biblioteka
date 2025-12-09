@@ -269,6 +269,9 @@ namespace Biblioteka.Migrations
                     b.Property<DateTime>("RequestedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("ReturnedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("State")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -306,6 +309,34 @@ namespace Biblioteka.Migrations
                     b.HasIndex("ApplicationUserId");
 
                     b.ToTable("SearchHistories");
+                });
+
+            modelBuilder.Entity("Biblioteka.Models.SystemSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MaxRentedBooks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxTotalBooks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxWaitingPickupBooks")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedByUserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemSettings");
                 });
 
             modelBuilder.Entity("Biblioteka.Models.Tag", b =>
