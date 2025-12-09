@@ -1,5 +1,6 @@
 ﻿using Biblioteka.Data;
 using Biblioteka.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +15,7 @@ namespace Biblioteka.ViewControllers.Cart
             _db = db;
         }
 
+        [Authorize]
         public async Task<IActionResult> Index()
         {
             // Na razie pobieramy wszystkie książki jako przykład
@@ -24,6 +26,6 @@ namespace Biblioteka.ViewControllers.Cart
             return View(cartItems);
         }
 
-        // TODO w przyszłości: dodawanie / usuwanie książek
+        // TODO w przyszłości: dodawanie / usuwanie książek i finalizacja wypożyczenia
     }
 }

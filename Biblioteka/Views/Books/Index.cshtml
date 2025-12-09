@@ -1,15 +1,94 @@
 @model List<Biblioteka.Models.Book>
+@using Biblioteka.Models
 
 @{
     ViewData["Title"] = "Książki";
     Layout = "_Layout";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var tags = ViewBag.Tags as List<Tag> ?? new List<Tag>();
+    var selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+    var selectedTagIds = ViewBag.SelectedTagIds as int[] ?? Array.Empty<int>();
+    
+    // Helper function to build URL with tagIds
+    string BuildUrl(int? catId, int[] tagIds)
+    {
+        var routeValues = new Dictionary<string, object>();
+        if (catId.HasValue)
+            routeValues["categoryId"] = catId.Value;
+        
+        var baseUrl = Url.Action("Index", "Books", routeValues);
+        var queryParams = new List<string>();
+        
+        if (tagIds != null && tagIds.Length > 0)
+        {
+            // Build query string manually for arrays
+            queryParams.AddRange(tagIds.Select(t => $"tagIds={t}"));
+        }
+        
+        if (queryParams.Any())
+        {
+            return baseUrl + (baseUrl.Contains("?") ? "&" : "?") + string.Join("&", queryParams);
+        }
+        
+        return baseUrl;
+    }
 }
 
 <h1>Lista książek</h1>
 
+<div class="filter-container" style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+    <!-- Filtrowanie po kategorii -->
+    <div class="category-filter" style="flex: 1;">
+        <h3>Kategorie</h3>
+        <div class="category-tree">
+            <a href="@BuildUrl(null, selectedTagIds)"
+               class="@(selectedCategoryId == null ? "active" : "")"
+               style="display: block; padding: 0.5rem; text-decoration: none; color: #333;">
+                Wszystkie kategorie
+            </a>
+            @foreach (var category in categories)
+            {
+                ViewBag.Level = 0;
+                @await Html.PartialAsync("_CategoryTree", category)
+            }
+        </div>
+    </div>
+
+    <!-- Filtrowanie po tagach -->
+    <div class="tag-filter" style="flex: 1;">
+        <h3>Tagi</h3>
+        <form method="get" action="@Url.Action("Index")" id="tagFilterForm">
+            @if (selectedCategoryId.HasValue)
+            {
+                <input type="hidden" name="categoryId" value="@selectedCategoryId.Value" />
+            }
+            <div class="tag-checkboxes" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                @foreach (var tag in tags)
+                {
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" 
+                               name="tagIds" 
+                               value="@tag.Id" 
+                               @(selectedTagIds.Contains(tag.Id) ? "checked" : "")
+                               onchange="document.getElementById('tagFilterForm').submit();" />
+                        <span>@tag.Name</span>
+                    </label>
+                }
+            </div>
+            @if (selectedTagIds.Length > 0)
+            {
+                <a href="@BuildUrl(selectedCategoryId, null)"
+                   style="display: inline-block; margin-top: 1rem; padding: 0.5rem 1rem; background: #dc3545; color: white; text-decoration: none; border-radius: 4px;">
+                    Wyczyść filtry tagów
+                </a>
+            }
+        </form>
+    </div>
+</div>
+
 @if (Model == null || !Model.Any())
 {
-    <p>Brak książek.</p>
+    <p>Brak książek spełniających kryteria wyszukiwania.</p>
 }
 else
 {
@@ -20,6 +99,7 @@ else
                     <th>Tytuł</th>
                     <th>Autor</th>
                     <th>Kategoria</th>
+                    <th>Tagi</th>
                     <th>ISBN</th>
                     <th>Na stanie</th>
                 </tr>
@@ -34,7 +114,30 @@ else
                             </a>
                         </td>
                         <td>@book.Author</td>
-                        <td>@book.Category?.Name</td>
+                        <td>
+                            <a href="@BuildUrl(book.CategoryId, selectedTagIds)">
+                                @book.Category?.Name
+                            </a>
+                        </td>
+                        <td>
+                            @if (book.BookTags?.Any() == true)
+                            {
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                                    @foreach (var bookTag in book.BookTags)
+                                    {
+                                        var newTagIds = selectedTagIds.Union(new[] { bookTag.TagId }).ToArray();
+                                        <a href="@BuildUrl(selectedCategoryId, newTagIds)"
+                                           style="display: inline-block; padding: 0.25rem 0.5rem; background: #007bff; color: white; text-decoration: none; border-radius: 3px; font-size: 0.875rem;">
+                                            @bookTag.Tag.Name
+                                        </a>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span style="color: #999;">Brak tagów</span>
+                            }
+                        </td>
                         <td>@book.ISBN</td>
                         <td>@book.Stock</td>
                     </tr>
@@ -43,3 +146,4 @@ else
         </table>
     </div>
 }
+
