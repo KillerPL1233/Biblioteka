@@ -8,33 +8,55 @@
     var tags = ViewBag.Tags as List<Tag> ?? new List<Tag>();
     var selectedCategoryId = ViewBag.SelectedCategoryId as int?;
     var selectedTagIds = ViewBag.SelectedTagIds as int[] ?? Array.Empty<int>();
-    
-    // Helper function to build URL with tagIds
+    var currentSearch = ViewBag.Search as string ?? string.Empty;
+
+    // BuildUrl: UWAGA — NIE zachowuje parametru `search` (zgodnie z życzeniem)
     string BuildUrl(int? catId, int[] tagIds)
     {
         var routeValues = new Dictionary<string, object>();
         if (catId.HasValue)
             routeValues["categoryId"] = catId.Value;
-        
+
         var baseUrl = Url.Action("Index", "Books", routeValues);
         var queryParams = new List<string>();
-        
+
         if (tagIds != null && tagIds.Length > 0)
         {
-            // Build query string manually for arrays
             queryParams.AddRange(tagIds.Select(t => $"tagIds={t}"));
         }
-        
+
         if (queryParams.Any())
         {
             return baseUrl + (baseUrl.Contains("?") ? "&" : "?") + string.Join("&", queryParams);
         }
-        
+
         return baseUrl;
     }
 }
 
 <h1>Lista książek</h1>
+
+<form method="get" action="@Url.Action("Index", "Books")" style="margin-bottom: 1rem; display:flex; gap:0.5rem; align-items:center;">
+    @* Zachowujemy tylko filtry kategorii i tagi — NIE zachowujemy search przy linkach kategori/tagów *@
+    @if (selectedCategoryId.HasValue)
+    {
+        <input type="hidden" name="categoryId" value="@selectedCategoryId.Value" />
+    }
+    @foreach (var tId in selectedTagIds)
+    {
+        <input type="hidden" name="tagIds" value="@tId" />
+    }
+
+    <input type="text" name="search" value="@currentSearch" placeholder="Wyszukaj: tytuł, autor, ISBN. Operatory: AND, OR, NOT" style="flex:1; padding:0.5rem; border:1px solid #ccc; border-radius:4px;" />
+    <button type="submit" style="padding:0.5rem 1rem; background:#007bff; color:white; border:none; border-radius:4px;">Szukaj</button>
+
+    @if (!string.IsNullOrWhiteSpace(currentSearch))
+    {
+        <a href="@BuildUrl(selectedCategoryId, selectedTagIds)" style="margin-left:0.5rem; padding:0.5rem 0.75rem; background:#dc3545; color:white; text-decoration:none; border-radius:4px;">Wyczyść wyszukiwanie</a>
+    }
+</form>
+
+<small>Przykłady wyszukiwania: <code>kowalski</code>, <code>kowalski AND 978</code>, <code>fantastyka OR science</code>, <code>NOT horror</code>, <code>"Jan Nowak"</code></small>
 
 <div class="filter-container" style="display: flex; gap: 2rem; margin-bottom: 2rem;">
     <!-- Filtrowanie po kategorii -->
@@ -66,9 +88,9 @@
                 @foreach (var tag in tags)
                 {
                     <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                        <input type="checkbox" 
-                               name="tagIds" 
-                               value="@tag.Id" 
+                        <input type="checkbox"
+                               name="tagIds"
+                               value="@tag.Id"
                                @(selectedTagIds.Contains(tag.Id) ? "checked" : "")
                                onchange="document.getElementById('tagFilterForm').submit();" />
                         <span>@tag.Name</span>
@@ -77,8 +99,7 @@
             </div>
             @if (selectedTagIds.Length > 0)
             {
-                <a href="@BuildUrl(selectedCategoryId, null)"
-                   style="display: inline-block; margin-top: 1rem; padding: 0.5rem 1rem; background: #dc3545; color: white; text-decoration: none; border-radius: 4px;">
+                <a href="@BuildUrl(selectedCategoryId, null)" style="display: inline-block; margin-top: 1rem; padding: 0.5rem 1rem; background: #dc3545; color: white; text-decoration: none; border-radius: 4px;">
                     Wyczyść filtry tagów
                 </a>
             }
@@ -93,33 +114,33 @@
 else
 {
     <div class="table-wrapper">
-        <table class="book-table">
+        <table class="book-table" style="width:100%; border-collapse: collapse;">
             <thead>
                 <tr>
-                    <th>Tytuł</th>
-                    <th>Autor</th>
-                    <th>Kategoria</th>
-                    <th>Tagi</th>
-                    <th>ISBN</th>
-                    <th>Na stanie</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e0e0e0;">Tytuł</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e0e0e0;">Autor</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e0e0e0;">Kategoria</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e0e0e0;">Tagi</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e0e0e0;">ISBN</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e0e0e0;">Na stanie</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var book in Model)
                 {
                     <tr>
-                        <td>
+                        <td style="padding:8px; border-bottom:1px solid #f0f0f0;">
                             <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id">
                                 @book.Title
                             </a>
                         </td>
-                        <td>@book.Author</td>
-                        <td>
+                        <td style="padding:8px; border-bottom:1px solid #f0f0f0;">@book.Author</td>
+                        <td style="padding:8px; border-bottom:1px solid #f0f0f0;">
                             <a href="@BuildUrl(book.CategoryId, selectedTagIds)">
                                 @book.Category?.Name
                             </a>
                         </td>
-                        <td>
+                        <td style="padding:8px; border-bottom:1px solid #f0f0f0;">
                             @if (book.BookTags?.Any() == true)
                             {
                                 <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
@@ -138,12 +159,11 @@ else
                                 <span style="color: #999;">Brak tagów</span>
                             }
                         </td>
-                        <td>@book.ISBN</td>
-                        <td>@book.Stock</td>
+                        <td style="padding:8px; border-bottom:1px solid #f0f0f0;">@book.ISBN</td>
+                        <td style="padding:8px; border-bottom:1px solid #f0f0f0;">@book.Stock</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
 }
-

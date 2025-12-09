@@ -1,0 +1,32 @@
+﻿@model Biblioteka.Models.Category
+
+@{
+    var level = (int?)(ViewBag.Level ?? 0) ?? 0;
+    var indent = level * 1.0; // remy
+}
+
+<div style="padding-left:@(indent)rem; margin-bottom: 0.25rem;">
+    <a href="@{
+            // BuildUrl jest dostępny tylko w Index.cshtml; tutaj tworzymy link manualnie.
+            // Link do kategorii przekieruje do Index z parametrem categoryId (bez search).
+            var url = Url.Action("Index", "Books", new { categoryId = Model.Id });
+            @url
+                }
+"
+       style="display:block; padding:0.35rem 0.5rem; text-decoration:none; color:#333;">
+        @Model.Name
+    </a>
+</div>
+
+@{
+    // Zwiększ poziom i rekurencyjnie renderuj dzieci
+    ViewBag.Level = level + 1;
+    if (Model.Children != null && Model.Children.Any())
+    {
+        foreach (var child in Model.Children)
+        {
+            @await Html.PartialAsync("_CategoryTree", child)
+        }
+    }
+    ViewBag.Level = level; // przywróć
+}
