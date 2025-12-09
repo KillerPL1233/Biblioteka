@@ -17,20 +17,21 @@ namespace Biblioteka.Models
     public class Book
     {
         public int Id { get; set; }
-        public string Title { get; set; }
-        public string Author { get; set; }
-        public string ISBN { get; set; }
-        public string Description { get; set; }
-        public string TableOfContents { get; set; } // wyciąg ze spisu treści
+        public string Title { get; set; } = string.Empty;
+        public string Author { get; set; } = string.Empty;
+        public string ISBN { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;        // <- ustawienie domyślne
+        public string TableOfContents { get; set; } = string.Empty;   // <- ustawienie domyślne
         public int CategoryId { get; set; }
-        public Category Category { get; set; }
+        public Category? Category { get; set; }                       // <- nullable
         public int Stock { get; set; }
 
-        public ICollection<BookTag> BookTags { get; set; }
-        public ICollection<BookFile> Files { get; set; }
-        public ICollection<Rental> Rentals { get; set; }
-        public ICollection<QueueEntry> QueueEntries { get; set; }
+        public ICollection<BookTag> BookTags { get; set; } = new List<BookTag>();
+        public ICollection<BookFile> Files { get; set; } = new List<BookFile>();
+        public ICollection<Rental> Rentals { get; set; } = new List<Rental>();
+        public ICollection<QueueEntry> QueueEntries { get; set; } = new List<QueueEntry>();
     }
+
 
     public class Category
     {

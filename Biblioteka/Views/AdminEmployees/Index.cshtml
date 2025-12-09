@@ -1,0 +1,33 @@
+﻿@model IEnumerable<Biblioteka.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Lista pracowników";
+}
+
+<h2>Lista pracowników</h2>
+<a href="/admin/employees/create">➕ Dodaj pracownika</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Imię</th>
+            <th>Nazwisko</th>
+            <th>Email</th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.FirstName</td>
+                <td>@user.LastName</td>
+                <td>@user.Email</td>
+                <td>
+                    <form asp-action="Delete" asp-route-id="@user.Id" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-danger">Usuń</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,44 @@
+﻿@model IEnumerable<Biblioteka.Models.Book>
+@{
+    ViewData["Title"] = "Zarządzanie książkami";
+}
+
+<h2>Zarządzanie książkami</h2>
+
+<form method="get" asp-action="Index" class="mb-3">
+    <input type="text" name="search" class="form-control" placeholder="Szukaj po tytule, autorze lub ISBN" />
+</form>
+
+<a asp-action="Create" class="btn btn-success mb-3">➕ Dodaj książkę</a>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Tytuł</th>
+            <th>Autor</th>
+            <th>ISBN</th>
+            <th>Kategoria</th>
+            <th>Stan</th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var book in Model)
+        {
+            <tr>
+                <td>@book.Title</td>
+                <td>@book.Author</td>
+                <td>@book.ISBN</td>
+                <td>@book.Category?.Name</td>
+                <td>@book.Stock</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@book.Id" class="btn btn-info btn-sm">Szczegóły</a>
+                    <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-warning btn-sm">Edytuj</a>
+                    <form asp-action="Delete" asp-route-id="@book.Id" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-danger btn-sm">Usuń</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

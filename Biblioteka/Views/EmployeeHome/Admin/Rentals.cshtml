@@ -1,0 +1,32 @@
+﻿@model IEnumerable<Biblioteka.Models.Rental>
+@{
+    ViewData["Title"] = "Lista wypożyczeń";
+}
+
+<h2>Lista wypożyczeń</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Książka</th>
+            <th>Czytelnik</th>
+            <th>Data wypożyczenia</th>
+            <th>Data zwrotu</th>
+            <th>Stan</th>
+            <th>Kara</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.Book.Title</td>
+                <td>@r.ApplicationUser.FirstName @r.ApplicationUser.LastName</td>
+                <td>@r.RentedAt?.ToString("yyyy-MM-dd") ?? r.RequestedAt.ToString("yyyy-MM-dd")</td>
+                <td>@r.DueAt?.ToString("yyyy-MM-dd")</td>
+                <td>@r.State</td>
+                <td>@r.FineAmount?.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>

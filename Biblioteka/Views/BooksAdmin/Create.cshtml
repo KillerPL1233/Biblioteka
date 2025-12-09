@@ -1,0 +1,56 @@
+﻿@model Biblioteka.Models.Book
+@{
+    ViewData["Title"] = "Dodaj książkę";
+}
+
+<h2>Dodaj książkę</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div>
+        <label asp-for="Title"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="Author"></label>
+        <input asp-for="Author" class="form-control" />
+        <span asp-validation-for="Author" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="ISBN"></label>
+        <input asp-for="ISBN" class="form-control" />
+        <span asp-validation-for="ISBN" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="CategoryId"></label>
+        <select asp-for="CategoryId" asp-items="@(ViewBag.Categories as SelectList)" class="form-control">
+            <option value="">-- Wybierz kategorię --</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="Stock"></label>
+        <input asp-for="Stock" type="number" class="form-control" />
+        <span asp-validation-for="Stock" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Dodaj książkę</button>
+</form>
+
+@if (ViewBag.ModelErrors != null)
+{
+    <div class="alert alert-danger mt-2">
+        <ul>
+            @foreach (var e in (List<string>)ViewBag.ModelErrors)
+            {
+                <li>@e</li>
+            }
+        </ul>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

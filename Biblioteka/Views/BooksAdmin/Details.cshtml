@@ -1,0 +1,19 @@
+﻿@model Biblioteka.Models.Book
+@{
+    ViewData["Title"] = "Szczegóły książki";
+}
+
+<h2>Szczegóły książki</h2>
+
+<div class="mb-3">
+    <strong>Tytuł:</strong> @Model.Title<br />
+    <strong>Autor:</strong> @Model.Author<br />
+    <strong>ISBN:</strong> @Model.ISBN<br />
+    <strong>Opis:</strong> @Model.Description<br />
+    <strong>Spis treści:</strong> @Model.TableOfContents<br />
+    <strong>Kategoria:</strong> @Model.Category?.Name<br />
+    <strong>Stan magazynowy:</strong> @Model.Stock
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edytuj</a>
+<a asp-action="Index" class="btn btn-secondary">Powrót</a>
