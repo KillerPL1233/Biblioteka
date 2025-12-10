@@ -2,6 +2,7 @@
 using Biblioteka.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace Biblioteka.ViewControllers.Books
 {
@@ -109,6 +110,119 @@ namespace Biblioteka.ViewControllers.Books
                 return NotFound();
 
             return View(book);
+        }
+
+        // Wyszukiwanie z operatorami logicznymi
+        [HttpGet]
+        public async Task<IActionResult> Search(string query, string operatorType = "AND")
+        {
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                ViewBag.Books = new List<Book>();
+                return View();
+            }
+
+            var books = await SearchBooks(query, operatorType);
+            ViewBag.Books = books;
+            ViewBag.Query = query;
+            ViewBag.OperatorType = operatorType;
+
+            // Zapisz wyszukiwanie jeśli użytkownik jest zalogowany (tylko jeśli są wyniki)
+            if (User.Identity?.IsAuthenticated == true && books.Any())
+            {
+                var userId = User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier);
+                var searchHistory = new SearchHistory
+                {
+                    ApplicationUserId = userId,
+                    Query = query,
+                    SavedAt = DateTime.Now,
+                    SearchResultsJson = System.Text.Json.JsonSerializer.Serialize(books.Select(b => new { b.Id, b.Title, b.Author }))
+                };
+                _db.SearchHistories.Add(searchHistory);
+                await _db.SaveChangesAsync();
+            }
+
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSearch(string query, string operatorType)
+        {
+            if (!User.Identity?.IsAuthenticated == true)
+                return Unauthorized();
+
+            var userId = User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier);
+            var books = await SearchBooks(query, operatorType);
+            
+            var searchHistory = new SearchHistory
+            {
+                ApplicationUserId = userId,
+                Query = query,
+                SavedAt = DateTime.Now,
+                SearchResultsJson = System.Text.Json.JsonSerializer.Serialize(books.Select(b => new { b.Id, b.Title, b.Author }))
+            };
+            _db.SearchHistories.Add(searchHistory);
+            await _db.SaveChangesAsync();
+
+            return RedirectToAction("SearchHistory", "Account");
+        }
+
+        private async Task<List<Book>> SearchBooks(string query, string operatorType)
+        {
+            var terms = query.Split(new[] { ' ', ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(t => t.Trim().ToLower())
+                .Where(t => !string.IsNullOrEmpty(t))
+                .ToList();
+
+            if (terms.Count == 0)
+                return new List<Book>();
+
+            var allBooks = await _db.Books
+                .Include(b => b.Category)
+                .Include(b => b.BookTags)
+                    .ThenInclude(bt => bt.Tag)
+                .ToListAsync();
+
+            IQueryable<Book> resultQuery = _db.Books
+                .Include(b => b.Category)
+                .Include(b => b.BookTags)
+                    .ThenInclude(bt => bt.Tag);
+
+            if (operatorType == "OR")
+            {
+                // OR - książka musi spełniać przynajmniej jeden warunek
+                resultQuery = resultQuery.Where(b =>
+                    terms.Any(term =>
+                        b.Title.ToLower().Contains(term) ||
+                        b.Author.ToLower().Contains(term) ||
+                        b.ISBN.ToLower().Contains(term) ||
+                        b.Description.ToLower().Contains(term)));
+            }
+            else if (operatorType == "NOT")
+            {
+                // NOT - książka nie może spełniać żadnego warunku
+                resultQuery = resultQuery.Where(b =>
+                    !terms.Any(term =>
+                        b.Title.ToLower().Contains(term) ||
+                        b.Author.ToLower().Contains(term) ||
+                        b.ISBN.ToLower().Contains(term) ||
+                        b.Description.ToLower().Contains(term)));
+            }
+            else // AND (domyślnie)
+            {
+                // AND - książka musi spełniać wszystkie warunki
+                foreach (var term in terms)
+                {
+                    resultQuery = resultQuery.Where(b =>
+                        b.Title.ToLower().Contains(term) ||
+                        b.Author.ToLower().Contains(term) ||
+                        b.ISBN.ToLower().Contains(term) ||
+                        b.Description.ToLower().Contains(term));
+                }
+            }
+
+            return await resultQuery.ToListAsync();
         }
     }
 }

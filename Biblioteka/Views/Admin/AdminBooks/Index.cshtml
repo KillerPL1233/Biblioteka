@@ -1,0 +1,94 @@
+@model List<Biblioteka.Models.Book>
+@using Biblioteka.Models
+
+@{
+    ViewData["Title"] = Localizer["ManageBooks"];
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>@Localizer["ManageBooks"]</h1>
+        <div class="admin-actions">
+            <a asp-controller="AdminBooks" asp-action="Create" class="btn">@Localizer["AddBook"]</a>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">@Localizer["BackToPanel"]</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-error">@TempData["Error"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <p>Brak książek w bazie danych.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>@Localizer["Title"]</th>
+                    <th>@Localizer["Author"]</th>
+                    <th>@Localizer["Category"]</th>
+                    <th>@Localizer["Tags"]</th>
+                    <th>@Localizer["ISBN"]</th>
+                    <th>@Localizer["Stock"]</th>
+                    <th>@Localizer["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in Model)
+                {
+                    <tr>
+                        <td>@book.Id</td>
+                        <td>
+                            <strong>@book.Title</strong>
+                        </td>
+                        <td>@book.Author</td>
+                        <td>@book.Category?.Name</td>
+                        <td>
+                            @if (book.BookTags?.Any() == true)
+                            {
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                                    @foreach (var tag in book.BookTags.Select(bt => bt.Tag))
+                                    {
+                                        <span class="badge badge-info">@tag.Name</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span style="color: #999;">Brak</span>
+                            }
+                        </td>
+                        <td>@book.ISBN</td>
+                        <td>
+                            <span class="badge @(book.Stock > 0 ? "badge-success" : "badge-danger")">
+                                @book.Stock
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-controller="AdminBooks" asp-action="Edit" asp-route-id="@book.Id" class="action-btn action-btn-edit">Edytuj</a>
+                                <form asp-controller="AdminBooks" asp-action="Delete" asp-route-id="@book.Id" method="post" style="display: inline;" onsubmit="return confirm('Czy na pewno chcesz usunąć tę książkę?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="action-btn action-btn-delete">Usuń</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

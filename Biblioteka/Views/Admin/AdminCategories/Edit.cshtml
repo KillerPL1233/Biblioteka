@@ -1,0 +1,46 @@
+@model Biblioteka.Models.Category
+
+@{
+    ViewData["Title"] = Localizer["Edit"] + " " + Localizer["Categories"];
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>@Localizer["Edit"] @Localizer["Categories"]</h1>
+        <a asp-action="Index" class="btn btn-secondary">@Localizer["Back"]</a>
+    </div>
+
+    <form asp-controller="AdminCategories" asp-action="Edit" method="post" class="admin-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All" class="alert alert-error"></div>
+
+        <div class="form-group">
+            <label asp-for="Name">@Localizer["CategoryName"] *</label>
+            <input asp-for="Name" class="form-control" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ParentCategoryId">@Localizer["ParentCategory"]</label>
+            <select asp-for="ParentCategoryId" class="form-control" asp-items="ViewBag.ParentCategoryId">
+                <option value="">-- @Localizer["NoParentCategory"] --</option>
+            </select>
+            <span asp-validation-for="ParentCategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn">@Localizer["Save"]</button>
+            <a asp-action="Index" class="btn btn-secondary">@Localizer["Cancel"]</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

@@ -101,9 +101,37 @@
         }
     </div>
 
-    <div class="book-actions" style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e0e0e0;">
-        <a asp-controller="Books" asp-action="Index" 
-           style="display: inline-block; padding: 0.75rem 1.5rem; background: #6c757d; color: white; text-decoration: none; border-radius: 6px; font-weight: 500;">
+    <div class="book-actions" style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e0e0e0; display: flex; gap: 1rem; flex-wrap: wrap;">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @if (Model.Stock > 0)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookId" value="@Model.Id" />
+                    <button type="submit" class="btn" style="background: #28a745; padding: 0.75rem 1.5rem;">
+                        Dodaj do koszyka
+                    </button>
+                </form>
+            }
+            else
+            {
+                <form asp-controller="Queue" asp-action="JoinQueue" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookId" value="@Model.Id" />
+                    <button type="submit" class="btn" style="background: #ffc107; color: #333; padding: 0.75rem 1.5rem;">
+                        Zapisz się do kolejki
+                    </button>
+                </form>
+            }
+        }
+        else
+        {
+            <p style="color: #6b7280; padding: 0.75rem 1.5rem;">
+                <a href="/Account/Login" style="color: #2b6cb0; text-decoration: underline;">Zaloguj się</a> aby wypożyczyć tę książkę.
+            </p>
+        }
+        <a asp-controller="Books" asp-action="Index" class="btn" style="background: #6c757d;">
             ← Powrót do listy
         </a>
     </div>

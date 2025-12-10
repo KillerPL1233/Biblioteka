@@ -1,28 +1,159 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using Biblioteka.Resources
+@inject IStringLocalizer<SharedResource> Localizer
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="@CultureInfo.CurrentUICulture.Name">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Biblioteka</title>
     <link rel="stylesheet" href="~/css/site.css" />
+    <link id="theme-stylesheet" rel="stylesheet" href="~/css/themes/light.css" />
+    @if (Context.Request.Path.StartsWithSegments("/Admin"))
+    {
+        <link rel="stylesheet" href="~/css/admin.css" />
+    }
 </head>
 <body>
     <header>
-        <nav>
-            <a href="/Home/Index">Home</a> |
-            <a href="/Books/Index">Książki</a> |
-            <a href="/Cart/Index">Koszyk</a>
+        <nav style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+            <div>
+                <a href="/Home/Index" style="margin-right: 1rem;">@Localizer["Home"]</a>
+                <a href="/Books/Index" style="margin-right: 1rem;">@Localizer["Books"]</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a href="/Cart/Index" style="margin-right: 1rem; position: relative;">
+                        @Localizer["Cart"]
+                        @await Component.InvokeAsync("CartCount")
+                    </a>
+                    <a href="/Account/MyRentals" style="margin-right: 1rem;">@Localizer["MyRentals"]</a>
+                    @if (User.IsInRole("Administrator") || User.IsInRole("Employee"))
+                    {
+                        <a href="/Admin" style="margin-right: 1rem; font-weight: 600; color: #dc2626;">@Localizer["AdminPanel"]</a>
+                    }
+                }
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <form asp-controller="Language" asp-action="SetLanguage" method="post" style="display: inline;" id="languageForm">
+                    @Html.AntiForgeryToken()
+                    @{
+                        var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+                        var isPl = currentCulture.StartsWith("pl", StringComparison.OrdinalIgnoreCase);
+                        var isEn = currentCulture.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+                        var isDe = currentCulture.StartsWith("de", StringComparison.OrdinalIgnoreCase);
+                    }
+                    <select name="culture" id="cultureSelect" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; background: white;">
+                        @if (isPl)
+                        {
+                            <option value="pl" selected>PL</option>
+                        }
+                        else
+                        {
+                            <option value="pl">PL</option>
+                        }
+                        @if (isEn)
+                        {
+                            <option value="en" selected>EN</option>
+                        }
+                        else
+                        {
+                            <option value="en">EN</option>
+                        }
+                        @if (isDe)
+                        {
+                            <option value="de" selected>DE</option>
+                        }
+                        else
+                        {
+                            <option value="de">DE</option>
+                        }
+                    </select>
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                </form>
+                <form asp-controller="Theme" asp-action="SetTheme" method="post" style="display: inline;" id="themeForm">
+                    @Html.AntiForgeryToken()
+                    <select name="theme" id="themeSelect" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; background: white;">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                        <option value="blue">Blue</option>
+                    </select>
+                </form>
+                <script>
+                    document.getElementById('cultureSelect').addEventListener('change', function() {
+                        document.getElementById('languageForm').submit();
+                    });
+                    document.getElementById('themeSelect').addEventListener('change', function() {
+                        document.getElementById('themeForm').submit();
+                    });
+                    // Ustaw aktualny motyw w select
+                    (function() {
+                        const theme = document.cookie.split('; ').find(row => row.startsWith('Theme='))?.split('=')[1] || 'light';
+                        const select = document.getElementById('themeSelect');
+                        if (select) {
+                            select.value = theme;
+                        }
+                    })();
+                    // Debug: sprawdź cookie z językiem
+                    const allCookies = document.cookie;
+                    console.log('All cookies:', allCookies);
+                    const cultureCookie = document.cookie.split('; ').find(row => row.startsWith('.AspNetCore.Culture=') || row.startsWith('c='));
+                    console.log('Language cookie:', cultureCookie);
+                    console.log('Current culture from server:', '@CultureInfo.CurrentUICulture.Name');
+                    console.log('Current UI culture:', '@CultureInfo.CurrentUICulture.Name');
+                    console.log('Current culture:', '@CultureInfo.CurrentCulture.Name');
+                    console.log('Localizer test - Home:', '@Localizer["Home"]');
+                    console.log('Localizer test - Books:', '@Localizer["Books"]');
+                    console.log('Localizer culture:', '@Localizer.GetAllStrings(false).FirstOrDefault()?.Name');
+                </script>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span>@User.Identity.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+                        <button type="submit" style="padding: 0.25rem 0.5rem;">@Localizer["Logout"]</button>
+                    </form>
+                }
+                else
+                {
+                    <a href="/Account/Login">@Localizer["Login"]</a>
+                    <a href="/Account/Register">@Localizer["Register"]</a>
+                }
+            </div>
         </nav>
     </header>
 
-    <main>
+    <main style="padding: 2rem;">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success" style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">
+                @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-error" style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">
+                @TempData["Error"]
+            </div>
+        }
         @RenderBody()
     </main>
 
-    <footer>
+    <footer style="padding: 1rem; background: #f8f9fa; border-top: 1px solid #dee2e6; text-align: center;">
         <p>© 2025 Biblioteka</p>
     </footer>
 
     <script src="~/js/site.js"></script>
+    <script>
+        // Load theme from cookie
+        (function() {
+            const theme = document.cookie.split('; ').find(row => row.startsWith('Theme='))?.split('=')[1] || 'light';
+            const stylesheet = document.getElementById('theme-stylesheet');
+            if (stylesheet) {
+                stylesheet.href = `/css/themes/${theme}.css`;
+            }
+        })();
+
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

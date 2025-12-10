@@ -1,0 +1,104 @@
+@model List<Biblioteka.Models.ApplicationUser>
+@using Biblioteka.Models
+
+@{
+    ViewData["Title"] = "Zarządzanie użytkownikami";
+    Layout = "_Layout";
+    var userRoles = ViewBag.UserRoles as Dictionary<string, IList<string>> ?? new Dictionary<string, IList<string>>();
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Zarządzanie użytkownikami</h1>
+        <div class="admin-actions">
+            <a asp-action="ManageEmployees" class="btn">Zarządzaj pracownikami</a>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">Powrót do panelu</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-error">@TempData["Error"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <p>Brak użytkowników w bazie danych.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Imię i nazwisko</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    var roles = userRoles.ContainsKey(user.Id) ? userRoles[user.Id] : new List<string>();
+                    <tr>
+                        <td>
+                            <strong>@user.Email</strong>
+                        </td>
+                        <td>@user.FirstName @user.LastName</td>
+                        <td>
+                            @if (roles.Any())
+                            {
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                                    @foreach (var role in roles)
+                                    {
+                                        <span class="badge badge-info">@role</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span style="color: #999;">Brak ról</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IsApproved)
+                            {
+                                <span class="badge badge-success">Zatwierdzony</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-warning">Oczekuje</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                @if (!user.IsApproved)
+                                {
+                                    <form asp-action="Approve" asp-route-userId="@user.Id" method="post" style="display: inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="action-btn action-btn-edit">Zatwierdź</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Reject" asp-route-userId="@user.Id" method="post" style="display: inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="action-btn action-btn-delete">Cofnij zatwierdzenie</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

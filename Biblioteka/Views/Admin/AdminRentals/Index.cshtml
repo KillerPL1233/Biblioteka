@@ -1,0 +1,122 @@
+@model List<Biblioteka.Models.Rental>
+@using Biblioteka.Models
+
+@{
+    ViewData["Title"] = "Zarządzanie wypożyczeniami";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Zarządzanie wypożyczeniami</h1>
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">Powrót do panelu</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-error">@TempData["Error"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <p>Brak wypożyczeń w bazie danych.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Książka</th>
+                    <th>Użytkownik</th>
+                    <th>Status</th>
+                    <th>Data wypożyczenia</th>
+                    <th>Termin zwrotu</th>
+                    <th>Kara</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var rental in Model)
+                {
+                    <tr>
+                        <td>@rental.Id</td>
+                        <td>
+                            <strong>@rental.Book?.Title</strong>
+                        </td>
+                        <td>@rental.ApplicationUser?.Email</td>
+                        <td>
+                            @switch (rental.State)
+                            {
+                                case RentalState.InStock:
+                                    <span class="badge badge-info">W magazynie</span>
+                                    break;
+                                case RentalState.WaitingPickup:
+                                    <span class="badge badge-warning">Oczekuje na odbiór</span>
+                                    break;
+                                case RentalState.Rented:
+                                    <span class="badge badge-success">Wypożyczona</span>
+                                    break;
+                            }
+                        </td>
+                        <td>@rental.RentedAt?.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @if (rental.DueAt.HasValue)
+                            {
+                                <span class="@(rental.DueAt.Value < DateTime.Now && rental.State == RentalState.Rented ? "badge badge-danger" : "")">
+                                    @rental.DueAt.Value.ToString("yyyy-MM-dd")
+                                </span>
+                            }
+                            else
+                            {
+                                <span style="color: #999;">-</span>
+                            }
+                        </td>
+                        <td>
+                            @if (rental.FineAmount.HasValue && rental.FineAmount.Value > 0)
+                            {
+                                <span class="badge badge-danger">@rental.FineAmount.Value.ToString("C")</span>
+                            }
+                            else
+                            {
+                                <span style="color: #999;">-</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                @if (rental.State == RentalState.InStock)
+                                {
+                                    <form asp-action="MarkWaitingPickup" asp-route-id="@rental.Id" method="post" style="display: inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="action-btn action-btn-edit">Oznacz jako oczekuje</button>
+                                    </form>
+                                }
+                                @if (rental.State == RentalState.WaitingPickup)
+                                {
+                                    <form asp-action="MarkRented" asp-route-id="@rental.Id" method="post" style="display: inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="action-btn action-btn-edit">Oznacz jako wypożyczona</button>
+                                    </form>
+                                }
+                                @if (rental.State == RentalState.Rented)
+                                {
+                                    <form asp-action="MarkReturned" asp-route-id="@rental.Id" method="post" style="display: inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="action-btn action-btn-view">Oznacz jako zwrócona</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

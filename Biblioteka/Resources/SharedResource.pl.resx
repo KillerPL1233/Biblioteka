@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Home" xml:space="preserve">
+    <value>Strona główna</value>
+  </data>
+  <data name="Books" xml:space="preserve">
+    <value>Książki</value>
+  </data>
+  <data name="Cart" xml:space="preserve">
+    <value>Koszyk</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Zaloguj</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Rejestracja</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Wyloguj</value>
+  </data>
+  <data name="MyRentals" xml:space="preserve">
+    <value>Moje wypożyczenia</value>
+  </data>
+  <data name="AdminPanel" xml:space="preserve">
+    <value>Panel Admin</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Witamy w Bibliotece</value>
+  </data>
+  <data name="FindAndBorrow" xml:space="preserve">
+    <value>Znajdź i wypożycz książki</value>
+  </data>
+  <data name="BrowseBooks" xml:space="preserve">
+    <value>Przeglądaj książki</value>
+  </data>
+  <data name="NewReleases" xml:space="preserve">
+    <value>Nowości</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Kategorie</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Tagi</value>
+  </data>
+  <data name="ManageCategories" xml:space="preserve">
+    <value>Zarządzaj kategoriami</value>
+  </data>
+  <data name="ManageTags" xml:space="preserve">
+    <value>Zarządzaj tagami</value>
+  </data>
+  <data name="AddCategory" xml:space="preserve">
+    <value>Dodaj kategorię</value>
+  </data>
+  <data name="AddTag" xml:space="preserve">
+    <value>Dodaj tag</value>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Nazwa kategorii</value>
+  </data>
+  <data name="TagName" xml:space="preserve">
+    <value>Nazwa tagu</value>
+  </data>
+  <data name="ParentCategory" xml:space="preserve">
+    <value>Kategoria nadrzędna</value>
+  </data>
+  <data name="NoParentCategory" xml:space="preserve">
+    <value>Brak (kategoria główna)</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Zapisz</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edytuj</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Powrót</value>
+  </data>
+  <data name="BookCount" xml:space="preserve">
+    <value>Liczba książek</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Akcje</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Wszystkie kategorie</value>
+  </data>
+  <data name="ClearTagFilters" xml:space="preserve">
+    <value>Wyczyść filtry tagów</value>
+  </data>
+  <data name="NoBooksFound" xml:space="preserve">
+    <value>Brak książek spełniających kryteria wyszukiwania.</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Kategoria</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>Stan magazynowy</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Szczegóły</value>
+  </data>
+  <data name="ManageBooks" xml:space="preserve">
+    <value>Zarządzanie książkami</value>
+  </data>
+  <data name="AddBook" xml:space="preserve">
+    <value>Dodaj książkę</value>
+  </data>
+  <data name="BackToPanel" xml:space="preserve">
+    <value>Powrót do panelu</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Tytuł</value>
+  </data>
+  <data name="ISBN" xml:space="preserve">
+    <value>ISBN</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Opis</value>
+  </data>
+  <data name="TableOfContents" xml:space="preserve">
+    <value>Spis treści</value>
+  </data>
+  <data name="SelectCategory" xml:space="preserve">
+    <value>Wybierz kategorię</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Dodaj</value>
+  </data>
+  <data name="NoCategories" xml:space="preserve">
+    <value>Brak kategorii w bazie danych.</value>
+  </data>
+  <data name="NoTags" xml:space="preserve">
+    <value>Brak tagów w bazie danych.</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Czy na pewno chcesz usunąć?</value>
+  </data>
+  <data name="NoBooks" xml:space="preserve">
+    <value>Brak książek w bazie danych.</value>
+  </data>
+</root>
+

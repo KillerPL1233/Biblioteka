@@ -1,0 +1,57 @@
+@model List<Biblioteka.Models.Book>
+
+@{
+    ViewData["Title"] = "Wyszukiwanie";
+    Layout = "_Layout";
+}
+
+<h1>Wyszukiwanie książek</h1>
+
+<form asp-action="Search" method="get" style="margin-bottom: 2rem;">
+    <div style="display: flex; gap: 1rem; align-items: center;">
+        <input type="text" name="query" value="@ViewBag.Query" placeholder="Wpisz tytuł, autora, ISBN..." style="flex: 1; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;" />
+        <select name="operatorType" style="padding: 0.75rem;">
+            <option value="AND" selected="@(ViewBag.OperatorType == "AND")">AND (wszystkie słowa)</option>
+            <option value="OR" selected="@(ViewBag.OperatorType == "OR")">OR (dowolne słowo)</option>
+            <option value="NOT" selected="@(ViewBag.OperatorType == "NOT")">NOT (wyklucz słowa)</option>
+        </select>
+        <button type="submit" style="padding: 0.75rem 1.5rem; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Szukaj
+        </button>
+    </div>
+</form>
+
+@if (ViewBag.Books != null)
+{
+    var books = (List<Biblioteka.Models.Book>)ViewBag.Books;
+    if (books.Any())
+    {
+        <p>Znaleziono @books.Count książek</p>
+        <div class="books-list" style="display: grid; gap: 1rem;">
+            @foreach (var book in books)
+            {
+                <div style="border: 1px solid #ddd; padding: 1rem; border-radius: 8px;">
+                    <h3><a asp-action="Details" asp-route-id="@book.Id">@book.Title</a></h3>
+                    <p>@book.Author</p>
+                    <p>ISBN: @book.ISBN</p>
+                </div>
+            }
+        </div>
+        
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-action="SaveSearch" method="post" style="margin-top: 1rem;">
+                <input type="hidden" name="query" value="@ViewBag.Query" />
+                <input type="hidden" name="operatorType" value="@ViewBag.OperatorType" />
+                <button type="submit" style="padding: 0.5rem 1rem; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Zapisz wyszukiwanie
+                </button>
+            </form>
+        }
+    }
+    else
+    {
+        <p>Nie znaleziono żadnych książek.</p>
+    }
+}
+

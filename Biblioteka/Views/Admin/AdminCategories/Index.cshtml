@@ -1,0 +1,70 @@
+@model List<Biblioteka.Models.Category>
+@using Biblioteka.Models
+@using Microsoft.Extensions.Localization
+@using Biblioteka.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["ManageCategories"];
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>@Localizer["ManageCategories"]</h1>
+        <div class="admin-actions">
+            <a asp-controller="AdminCategories" asp-action="Create" class="btn">@Localizer["AddCategory"]</a>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">@Localizer["Back"]</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-error">@TempData["Error"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <p>@Localizer["NoCategories"]</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>@Localizer["CategoryName"]</th>
+                    <th>@Localizer["ParentCategory"]</th>
+                    <th>@Localizer["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td>@category.Id</td>
+                        <td><strong>@category.Name</strong></td>
+                        <td>@(category.ParentCategory?.Name ?? "-")</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-controller="AdminCategories" asp-action="Edit" asp-route-id="@category.Id" class="action-btn action-btn-edit">@Localizer["Edit"]</a>
+                                <form asp-controller="AdminCategories" asp-action="Delete" asp-route-id="@category.Id" method="post" style="display: inline;" onsubmit="return confirm('Czy na pewno chcesz usunąć tę kategorię?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="action-btn action-btn-delete">@Localizer["Delete"]</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+

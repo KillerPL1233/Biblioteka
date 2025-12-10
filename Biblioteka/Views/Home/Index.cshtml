@@ -1,13 +1,49 @@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<Biblioteka.Resources.SharedResource> Localizer
+
 @{
-    ViewData["Title"] = "Strona główna";
+    ViewData["Title"] = Localizer["Home"];
     Layout = "_Layout";
 }
 
-<h1>Witamy w Bibliotece</h1>
+<h1>@Localizer["Welcome"]</h1>
+
+@if (ViewBag.Messages != null && ((List<Biblioteka.Models.Message>)ViewBag.Messages).Any())
+{
+    <div class="messages-section" style="margin-bottom: 2rem;">
+        @foreach (var message in (List<Biblioteka.Models.Message>)ViewBag.Messages)
+        {
+            <div class="message-card" style="background: #e7f3ff; border-left: 4px solid #007bff; padding: 1rem; margin-bottom: 1rem; border-radius: 4px;">
+                <h3 style="margin: 0 0 0.5rem 0; color: #007bff;">@message.Title</h3>
+                <div style="color: #333;">@Html.Raw(message.Content)</div>
+            </div>
+        }
+    </div>
+}
+
+@if (ViewBag.NewBooks != null && ((List<Biblioteka.Models.Book>)ViewBag.NewBooks).Any())
+{
+    <div class="new-books-section" style="margin-bottom: 2rem;">
+        <h2>@Localizer["NewReleases"]</h2>
+        <div class="books-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+            @foreach (var book in (List<Biblioteka.Models.Book>)ViewBag.NewBooks)
+            {
+                <div class="book-card" style="border: 1px solid #e0e0e0; padding: 1rem; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem;">
+                        <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" style="text-decoration: none; color: #007bff;">
+                            @book.Title
+                        </a>
+                    </h3>
+                    <p style="margin: 0; color: #666; font-size: 0.9rem;">@book.Author</p>
+                </div>
+            }
+        </div>
+    </div>
+}
 
 <div class="book-card">
-    <h2>Znajdź i wypożycz książki</h2>
+    <h2>@Localizer["FindAndBorrow"]</h2>
     <p>Przeglądaj katalog, wypożyczaj i zarządzaj swoją kolejką.</p>
 </div>
 
-<a asp-controller="Books" asp-action="Index" class="btn">Przeglądaj książki</a>
+<a asp-controller="Books" asp-action="Index" class="btn">@Localizer["BrowseBooks"]</a>

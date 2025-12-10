@@ -1,0 +1,38 @@
+@model List<Biblioteka.Models.SearchHistory>
+
+@{
+    ViewData["Title"] = "Historia wyszukiwań";
+    Layout = "_Layout";
+}
+
+<h1>Historia wyszukiwań</h1>
+
+@if (Model == null || !Model.Any())
+{
+    <p>Nie masz zapisanych wyszukiwań.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Zapytanie</th>
+                <th>Data zapisania</th>
+                <th>Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var search in Model)
+            {
+                <tr>
+                    <td>@search.Query</td>
+                    <td>@search.SavedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        <a asp-controller="Books" asp-action="Search" asp-route-query="@search.Query">Wykonaj ponownie</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

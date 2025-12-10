@@ -1,0 +1,42 @@
+@model List<Biblioteka.Models.Rental>
+
+@{
+    ViewData["Title"] = "Moje wypożyczenia";
+    Layout = "_Layout";
+}
+
+<h1>Moje wypożyczenia</h1>
+
+@if (Model == null || !Model.Any())
+{
+    <p>Nie masz żadnych wypożyczeń.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Tytuł</th>
+                <th>Autor</th>
+                <th>Data wypożyczenia</th>
+                <th>Termin zwrotu</th>
+                <th>Status</th>
+                <th>Kara</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rental in Model)
+            {
+                <tr>
+                    <td>@rental.Book.Title</td>
+                    <td>@rental.Book.Author</td>
+                    <td>@rental.RentedAt?.ToString("yyyy-MM-dd")</td>
+                    <td>@rental.DueAt?.ToString("yyyy-MM-dd")</td>
+                    <td>@rental.State</td>
+                    <td>@(rental.FineAmount?.ToString("C") ?? "0,00 zł")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

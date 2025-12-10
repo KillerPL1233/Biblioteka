@@ -1,8 +1,11 @@
 @model List<Biblioteka.Models.Book>
 @using Biblioteka.Models
+@using Microsoft.Extensions.Localization
+@using Biblioteka.Resources
+@inject IStringLocalizer<SharedResource> Localizer
 
 @{
-    ViewData["Title"] = "Książki";
+    ViewData["Title"] = Localizer["Books"];
     Layout = "_Layout";
     var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
     var tags = ViewBag.Tags as List<Tag> ?? new List<Tag>();
@@ -34,17 +37,17 @@
     }
 }
 
-<h1>Lista książek</h1>
+<h1>@Localizer["Books"]</h1>
 
 <div class="filter-container" style="display: flex; gap: 2rem; margin-bottom: 2rem;">
     <!-- Filtrowanie po kategorii -->
     <div class="category-filter" style="flex: 1;">
-        <h3>Kategorie</h3>
+        <h3>@Localizer["Categories"]</h3>
         <div class="category-tree">
             <a href="@BuildUrl(null, selectedTagIds)"
                class="@(selectedCategoryId == null ? "active" : "")"
                style="display: block; padding: 0.5rem; text-decoration: none; color: #333;">
-                Wszystkie kategorie
+                @Localizer["AllCategories"]
             </a>
             @foreach (var category in categories)
             {
@@ -56,7 +59,7 @@
 
     <!-- Filtrowanie po tagach -->
     <div class="tag-filter" style="flex: 1;">
-        <h3>Tagi</h3>
+        <h3>@Localizer["Tags"]</h3>
         <form method="get" action="@Url.Action("Index")" id="tagFilterForm">
             @if (selectedCategoryId.HasValue)
             {
@@ -79,7 +82,7 @@
             {
                 <a href="@BuildUrl(selectedCategoryId, null)"
                    style="display: inline-block; margin-top: 1rem; padding: 0.5rem 1rem; background: #dc3545; color: white; text-decoration: none; border-radius: 4px;">
-                    Wyczyść filtry tagów
+                    @Localizer["ClearTagFilters"]
                 </a>
             }
         </form>
@@ -88,62 +91,57 @@
 
 @if (Model == null || !Model.Any())
 {
-    <p>Brak książek spełniających kryteria wyszukiwania.</p>
+    <p>@Localizer["NoBooksFound"]</p>
 }
 else
 {
-    <div class="table-wrapper">
-        <table class="book-table">
-            <thead>
-                <tr>
-                    <th>Tytuł</th>
-                    <th>Autor</th>
-                    <th>Kategoria</th>
-                    <th>Tagi</th>
-                    <th>ISBN</th>
-                    <th>Na stanie</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var book in Model)
+    <div class="books-grid">
+        @foreach (var book in Model)
+        {
+            <div class="book-card">
+                <h3>
+                    <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" style="color: var(--primary); text-decoration: none;">
+                        @book.Title
+                    </a>
+                </h3>
+                <p><strong>@Localizer["Author"]:</strong> @book.Author</p>
+                <p><strong>@Localizer["ISBN"]:</strong> @book.ISBN</p>
+                <p><strong>@Localizer["Category"]:</strong> 
+                    <a href="@BuildUrl(book.CategoryId, selectedTagIds)" style="color: var(--primary); text-decoration: none;">
+                        @book.Category?.Name
+                    </a>
+                </p>
+                @if (book.BookTags?.Any() == true)
                 {
-                    <tr>
-                        <td>
-                            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id">
-                                @book.Title
-                            </a>
-                        </td>
-                        <td>@book.Author</td>
-                        <td>
-                            <a href="@BuildUrl(book.CategoryId, selectedTagIds)">
-                                @book.Category?.Name
-                            </a>
-                        </td>
-                        <td>
-                            @if (book.BookTags?.Any() == true)
+                    <p><strong>@Localizer["Tags"]:</strong>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                            @foreach (var bookTag in book.BookTags)
                             {
-                                <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
-                                    @foreach (var bookTag in book.BookTags)
-                                    {
-                                        var newTagIds = selectedTagIds.Union(new[] { bookTag.TagId }).ToArray();
-                                        <a href="@BuildUrl(selectedCategoryId, newTagIds)"
-                                           style="display: inline-block; padding: 0.25rem 0.5rem; background: #007bff; color: white; text-decoration: none; border-radius: 3px; font-size: 0.875rem;">
-                                            @bookTag.Tag.Name
-                                        </a>
-                                    }
-                                </div>
+                                var newTagIds = selectedTagIds.Union(new[] { bookTag.TagId }).ToArray();
+                                <a href="@BuildUrl(selectedCategoryId, newTagIds)"
+                                   style="display: inline-block; padding: 0.25rem 0.75rem; background: var(--primary); color: white; text-decoration: none; border-radius: 4px; font-size: 0.875rem; transition: opacity 0.2s;">
+                                    @bookTag.Tag.Name
+                                </a>
                             }
-                            else
-                            {
-                                <span style="color: #999;">Brak tagów</span>
-                            }
-                        </td>
-                        <td>@book.ISBN</td>
-                        <td>@book.Stock</td>
-                    </tr>
+                        </div>
+                    </p>
                 }
-            </tbody>
-        </table>
+                <p><strong>@Localizer["Stock"]:</strong> 
+                    <span style="color: @(book.Stock > 0 ? "var(--success)" : "var(--error)"); font-weight: 600;">
+                        @book.Stock
+                    </span>
+                </p>
+                @if (!string.IsNullOrEmpty(book.Description))
+                {
+                    <p style="margin-top: 0.75rem; color: var(--gray); font-size: 0.9rem; line-height: 1.5;">
+                        @(book.Description.Length > 150 ? book.Description.Substring(0, 150) + "..." : book.Description)
+                    </p>
+                }
+                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn" style="margin-top: 1rem; display: inline-block;">
+                    @Localizer["Details"]
+                </a>
+            </div>
+        }
     </div>
 }
 

@@ -1,0 +1,68 @@
+@model Biblioteka.Controllers.Admin.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Panel Administracyjny";
+    Layout = "_Layout";
+}
+
+<h1>Panel Administracyjny</h1>
+
+<div class="admin-dashboard" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+    
+    <div class="stat-card" style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h3 style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.5rem;">Wszystkie książki</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #2b6cb0; margin: 0;">@Model.TotalBooks</p>
+        <a href="/Admin/AdminBooks" style="color: #2b6cb0; text-decoration: none; font-size: 0.875rem;">Zarządzaj →</a>
+    </div>
+
+    <div class="stat-card" style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h3 style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.5rem;">Wszyscy użytkownicy</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #2b6cb0; margin: 0;">@Model.TotalUsers</p>
+        <a href="/Admin/AdminUsers" style="color: #2b6cb0; text-decoration: none; font-size: 0.875rem;">Zarządzaj →</a>
+    </div>
+
+    <div class="stat-card" style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h3 style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.5rem;">Wypożyczenia</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #2b6cb0; margin: 0;">@Model.TotalRentals</p>
+        <a href="/Admin/AdminRentals" style="color: #2b6cb0; text-decoration: none; font-size: 0.875rem;">Zarządzaj →</a>
+    </div>
+
+    <div class="stat-card" style="background: #fef3c7; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h3 style="color: #92400e; font-size: 0.875rem; margin-bottom: 0.5rem;">Oczekujące zatwierdzenia</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #d97706; margin: 0;">@Model.PendingApprovals</p>
+        <a href="/Admin/AdminUsers" style="color: #d97706; text-decoration: none; font-size: 0.875rem;">Zatwierdź →</a>
+    </div>
+
+    <div class="stat-card" style="background: #dbeafe; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h3 style="color: #1e40af; font-size: 0.875rem; margin-bottom: 0.5rem;">Aktywne wypożyczenia</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #2563eb; margin: 0;">@Model.ActiveRentals</p>
+        <a href="/Admin/AdminRentals" style="color: #2563eb; text-decoration: none; font-size: 0.875rem;">Zobacz →</a>
+    </div>
+
+    <div class="stat-card" style="background: #fce7f3; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h3 style="color: #9f1239; font-size: 0.875rem; margin-bottom: 0.5rem;">Oczekują na odbiór</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #db2777; margin: 0;">@Model.WaitingPickup</p>
+        <a href="/Admin/AdminRentals" style="color: #db2777; text-decoration: none; font-size: 0.875rem;">Zobacz →</a>
+    </div>
+
+    <div class="stat-card" style="background: #fee2e2; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h3 style="color: #991b1b; font-size: 0.875rem; margin-bottom: 0.5rem;">Przeterminowane</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #dc2626; margin: 0;">@Model.OverdueRentals</p>
+        <a href="/Admin/AdminRentals" style="color: #dc2626; text-decoration: none; font-size: 0.875rem;">Zobacz →</a>
+    </div>
+
+</div>
+
+<div style="margin-top: 2rem;">
+    <h2>Szybkie linki</h2>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+        <a href="/Admin/AdminBooks" class="btn">Zarządzaj książkami</a>
+        <a href="/Admin/AdminCategories" class="btn">Zarządzaj kategoriami</a>
+        <a href="/Admin/AdminTags" class="btn">Zarządzaj tagami</a>
+        <a href="/Admin/AdminUsers" class="btn">Zarządzaj użytkownikami</a>
+        <a href="/Admin/AdminRentals" class="btn">Zarządzaj wypożyczeniami</a>
+        <a href="/Admin/AdminSettings" class="btn">Ustawienia systemowe</a>
+        <a href="/Admin/AdminMessages" class="btn">Wiadomości</a>
+    </div>
+</div>
+

@@ -1,0 +1,54 @@
+:root {
+    --bg-color: #ffffff;
+    --text-color: #000000;
+    --primary-color: #0066cc;
+    --secondary-color: #4a5568;
+    --border-color: #cbd5e0;
+    --link-color: #0066cc;
+    --link-hover-color: #0052a3;
+    --button-text: #ffffff;
+    --input-bg: #ffffff;
+    --input-border: #cbd5e0;
+    --input-text: #000000;
+}
+
+body {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+* {
+    color: var(--text-color) !important;
+}
+
+a {
+    color: var(--link-color) !important;
+}
+
+a:hover {
+    color: var(--link-hover-color) !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-color) !important;
+}
+
+p, span, div, label, td, th {
+    color: var(--text-color) !important;
+}
+
+button, .btn {
+    color: var(--button-text) !important;
+    background-color: var(--primary-color) !important;
+}
+
+input, select, textarea {
+    background-color: var(--input-bg) !important;
+    color: var(--input-text) !important;
+    border-color: var(--input-border) !important;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-color) !important;
+    outline-color: var(--primary-color) !important;
+}

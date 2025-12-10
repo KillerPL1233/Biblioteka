@@ -1,0 +1,271 @@
+@model Biblioteka.Models.Book
+@using Biblioteka.Models
+
+@{
+    ViewData["Title"] = Localizer["Edit"] + " " + Localizer["Books"];
+    Layout = "_Layout";
+    var selectedTagIds = ViewBag.SelectedTagIds as int[] ?? Array.Empty<int>();
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>@Localizer["Edit"] @Localizer["Books"]</h1>
+        <a asp-action="Index" class="btn btn-secondary">@Localizer["Back"]</a>
+    </div>
+
+    <form asp-controller="AdminBooks" asp-action="Edit" method="post" class="admin-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All" class="alert alert-error"></div>
+        
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-error">@TempData["Error"]</div>
+        }
+
+        <div class="form-group">
+            <label asp-for="Title">Tytuł *</label>
+            <input asp-for="Title" class="form-control" required />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Author">@Localizer["Author"] *</label>
+            <input asp-for="Author" class="form-control" required />
+            <span asp-validation-for="Author" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ISBN">@Localizer["ISBN"]</label>
+            <input asp-for="ISBN" class="form-control" />
+            <span asp-validation-for="ISBN" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description">@Localizer["Description"]</label>
+            <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="TableOfContents">@Localizer["TableOfContents"]</label>
+            <textarea asp-for="TableOfContents" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="TableOfContents" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="CategoryId">@Localizer["Category"] *</label>
+            <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <select asp-for="CategoryId" id="CategoryId" class="form-control" asp-items="ViewBag.Categories" required style="flex: 1;">
+                    <option value="">-- @Localizer["SelectCategory"] --</option>
+                </select>
+                <button type="button" class="btn btn-secondary" onclick="showAddCategoryModal()" style="white-space: nowrap;">+ @Localizer["Add"]</button>
+            </div>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Stock">@Localizer["Stock"] *</label>
+            <input asp-for="Stock" type="number" min="0" class="form-control" required />
+            <span asp-validation-for="Stock" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label>@Localizer["Tags"]</label>
+            <div style="margin-bottom: 0.5rem;">
+                <button type="button" class="btn btn-secondary" onclick="showAddTagModal()">+ @Localizer["AddTag"]</button>
+            </div>
+            <div class="checkbox-group" id="tagsContainer">
+                @if (ViewBag.Tags != null)
+                {
+                    @foreach (var tag in (List<Tag>)ViewBag.Tags)
+                    {
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="tagIds" value="@tag.Id" id="tag_@tag.Id" 
+                                   @(selectedTagIds.Contains(tag.Id) ? "checked" : "") />
+                            <label for="tag_@tag.Id">@tag.Name</label>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn">@Localizer["Save"]</button>
+            <a asp-action="Index" class="btn btn-secondary">@Localizer["Cancel"]</a>
+        </div>
+    </form>
+</div>
+
+<!-- Modal dla dodawania kategorii -->
+<div id="addCategoryModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 8px; min-width: 400px;">
+        <h3>@Localizer["AddCategory"]</h3>
+        <form id="addCategoryForm">
+            <div class="form-group">
+                <label>@Localizer["CategoryName"] *</label>
+                <input type="text" id="categoryName" class="form-control" required />
+            </div>
+            <div class="form-group">
+                <label>@Localizer["ParentCategory"]</label>
+                <select id="parentCategoryId" class="form-control">
+                    <option value="">-- @Localizer["NoParentCategory"] --</option>
+                </select>
+            </div>
+            <div class="btn-group" style="margin-top: 1rem;">
+                <button type="submit" class="btn">@Localizer["Save"]</button>
+                <button type="button" class="btn btn-secondary" onclick="closeAddCategoryModal()">@Localizer["Cancel"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal dla dodawania tagu -->
+<div id="addTagModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 8px; min-width: 400px;">
+        <h3>@Localizer["AddTag"]</h3>
+        <form id="addTagForm">
+            <div class="form-group">
+                <label>@Localizer["TagName"] *</label>
+                <input type="text" id="tagName" class="form-control" required />
+            </div>
+            <div class="btn-group" style="margin-top: 1rem;">
+                <button type="submit" class="btn">@Localizer["Save"]</button>
+                <button type="button" class="btn btn-secondary" onclick="closeAddTagModal()">@Localizer["Cancel"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Załaduj kategorie do selecta w modalu
+        function loadCategoriesToModal() {
+            var categorySelect = document.getElementById('CategoryId');
+            var parentSelect = document.getElementById('parentCategoryId');
+            
+            // Skopiuj opcje z głównego selecta
+            parentSelect.innerHTML = '<option value="">-- Brak (kategoria główna) --</option>';
+            for (var i = 1; i < categorySelect.options.length; i++) {
+                var option = categorySelect.options[i];
+                var newOption = document.createElement('option');
+                newOption.value = option.value;
+                newOption.text = option.text;
+                parentSelect.appendChild(newOption);
+            }
+        }
+
+        function showAddCategoryModal() {
+            loadCategoriesToModal();
+            document.getElementById('addCategoryModal').style.display = 'block';
+        }
+
+        function closeAddCategoryModal() {
+            document.getElementById('addCategoryModal').style.display = 'none';
+            document.getElementById('addCategoryForm').reset();
+        }
+
+        function showAddTagModal() {
+            document.getElementById('addTagModal').style.display = 'block';
+        }
+
+        function closeAddTagModal() {
+            document.getElementById('addTagModal').style.display = 'none';
+            document.getElementById('addTagForm').reset();
+        }
+
+        // Obsługa dodawania kategorii przez AJAX
+        document.getElementById('addCategoryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            var formData = new FormData();
+            formData.append('Name', document.getElementById('categoryName').value);
+            formData.append('ParentCategoryId', document.getElementById('parentCategoryId').value || '');
+            formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+            
+            try {
+                var response = await fetch('@Url.Action("Create", "AdminCategories")', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+                
+                var result = await response.json();
+                
+                if (result.success) {
+                    // Dodaj nową kategorię do selecta
+                    var select = document.getElementById('CategoryId');
+                    var option = document.createElement('option');
+                    option.value = result.id;
+                    option.text = result.name;
+                    option.selected = true;
+                    select.appendChild(option);
+                    
+                    closeAddCategoryModal();
+                    alert('Kategoria została dodana pomyślnie!');
+                } else {
+                    alert('Błąd: ' + (result.errors ? result.errors.join(', ') : 'Nieznany błąd'));
+                }
+            } catch (error) {
+                alert('Wystąpił błąd podczas dodawania kategorii.');
+            }
+        });
+
+        // Obsługa dodawania tagu przez AJAX
+        document.getElementById('addTagForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            var formData = new FormData();
+            formData.append('Name', document.getElementById('tagName').value);
+            formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+            
+            try {
+                var response = await fetch('@Url.Action("Create", "AdminTags")', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+                
+                var result = await response.json();
+                
+                if (result.success) {
+                    // Dodaj nowy tag do listy checkboxów
+                    var container = document.getElementById('tagsContainer');
+                    var div = document.createElement('div');
+                    div.className = 'checkbox-item';
+                    div.innerHTML = '<input type="checkbox" name="tagIds" value="' + result.id + '" id="tag_' + result.id + '" checked />' +
+                                   '<label for="tag_' + result.id + '">' + result.name + '</label>';
+                    container.appendChild(div);
+                    
+                    closeAddTagModal();
+                    alert('Tag został dodany pomyślnie!');
+                } else {
+                    alert('Błąd: ' + (result.errors ? result.errors.join(', ') : 'Nieznany błąd'));
+                }
+            } catch (error) {
+                alert('Wystąpił błąd podczas dodawania tagu.');
+            }
+        });
+
+        // Zamknij modal po kliknięciu poza nim
+        window.onclick = function(event) {
+            var categoryModal = document.getElementById('addCategoryModal');
+            var tagModal = document.getElementById('addTagModal');
+            if (event.target == categoryModal) {
+                closeAddCategoryModal();
+            }
+            if (event.target == tagModal) {
+                closeAddTagModal();
+            }
+        }
+    </script>
+}
+

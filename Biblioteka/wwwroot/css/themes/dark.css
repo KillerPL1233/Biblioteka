@@ -1,0 +1,82 @@
+:root {
+    --bg-color: #0f0f0f;
+    --text-color: #f5f5f5;
+    --primary-color: #5ba3ff;
+    --secondary-color: #a0a0a0;
+    --border-color: #404040;
+    --link-color: #7bb3ff;
+    --link-hover-color: #9cc5ff;
+    --button-text: #ffffff;
+    --input-bg: #1a1a1a;
+    --input-border: #404040;
+    --input-text: #f5f5f5;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+a {
+    color: var(--link-color);
+}
+
+a:hover {
+    color: var(--link-hover-color);
+}
+
+button, .btn {
+    color: var(--button-text) !important;
+    background-color: var(--primary-color) !important;
+}
+
+input, select, textarea {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border-color: var(--input-border);
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-color);
+    outline-color: var(--primary-color);
+}
+
+header nav {
+    background: #1f1f1f !important;
+    border-bottom-color: #404040 !important;
+    color: var(--text-color) !important;
+}
+
+header nav a {
+    color: var(--link-color) !important;
+}
+
+header nav a:hover {
+    color: var(--link-hover-color) !important;
+}
+
+footer {
+    background: #1f1f1f !important;
+    border-top-color: #404040 !important;
+    color: var(--text-color) !important;
+}
+
+footer a {
+    color: var(--link-color) !important;
+}
+
+table {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+table th {
+    background-color: #252525;
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+table td {
+    border-color: var(--border-color);
+}
+

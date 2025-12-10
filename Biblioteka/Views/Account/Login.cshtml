@@ -1,0 +1,48 @@
+@model Biblioteka.ViewModels.Account.LoginViewModel
+
+@{
+    ViewData["Title"] = "Logowanie";
+    Layout = "_Layout";
+}
+
+<div class="login-container">
+    <div class="login-card">
+        <h1>Logowanie</h1>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+
+        <form asp-action="Login" method="post" class="login-form">
+            <div asp-validation-summary="All" class="text-danger validation-summary"></div>
+            
+            <div class="form-group">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" type="email" placeholder="twoj@email.pl" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password" class="form-label">Hasło</label>
+                <input asp-for="Password" class="form-control" type="password" placeholder="Wpisz hasło" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label asp-for="RememberMe" class="checkbox-label">
+                    <input asp-for="RememberMe" type="checkbox" />
+                    @Html.DisplayNameFor(m => m.RememberMe)
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Zaloguj się</button>
+        </form>
+
+        <div class="login-links">
+            <p><a asp-action="ForgotPassword">Zapomniałeś hasła?</a></p>
+            <p>Nie masz konta? <a asp-action="Register">Zarejestruj się</a></p>
+        </div>
+    </div>
+</div>
+

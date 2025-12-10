@@ -111,7 +111,33 @@ namespace Biblioteka.Models
         public int Id { get; set; }
         public string ApplicationUserId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
-        public string Query { get; set; }
+        public string Query { get; set; } = string.Empty;
         public DateTime SavedAt { get; set; }
+        public string SearchResultsJson { get; set; } = string.Empty; // JSON z wynikami wyszukiwania
+    }
+
+    public class SystemSettings
+    {
+        public int Id { get; set; }
+        public string Key { get; set; }
+        public string Value { get; set; }
+        public string Description { get; set; }
+    }
+
+    public class Message
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+        public string Content { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? ExpiresAt { get; set; }
+        public bool IsActive { get; set; }
+        public int DisplayOrder { get; set; }
+    }
+
+    public class CartItem
+    {
+        public int BookId { get; set; }
+        public string BookTitle { get; set; }
     }
 }

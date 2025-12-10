@@ -1,18 +1,42 @@
-@model List<Biblioteka.Models.Book>
+@model Biblioteka.ViewModels.Cart.CartViewModel
 
 @{
     ViewData["Title"] = "Koszyk";
     Layout = "_Layout";
 }
 
-<h1>Twój koszyk</h1>
+<h1>Twój koszyk <span style="font-size: 1rem; color: #6b7280;">(@Model.TotalItems @(Model.TotalItems == 1 ? "pozycja" : "pozycji"))</span></h1>
 
-@if (Model == null || !Model.Any())
+@if (Model == null || !Model.Items.Any())
 {
-    <p>Twój koszyk jest pusty.</p>
+    <div class="empty-cart" style="text-align: center; padding: 3rem;">
+        <p style="font-size: 1.25rem; color: #6b7280; margin-bottom: 1rem;">Twój koszyk jest pusty.</p>
+        <a href="/Books/Index" class="btn">Przeglądaj książki</a>
+    </div>
 }
 else
 {
+    @if (Model.UnavailableItems > 0)
+    {
+        <div class="alert alert-warning" style="background: #fef3c7; color: #92400e; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 4px solid #f59e0b;">
+            <strong>Uwaga:</strong> @Model.UnavailableItems @(Model.UnavailableItems == 1 ? "książka jest" : "książki są") niedostępna(e). Zostaniesz automatycznie dodany do kolejki.
+        </div>
+    }
+
+    <div class="cart-summary" style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <strong>Dostępne:</strong> <span style="color: #10b981;">@Model.AvailableItems</span>
+            </div>
+            <div>
+                <strong>Niedostępne:</strong> <span style="color: #ef4444;">@Model.UnavailableItems</span>
+            </div>
+            <div>
+                <strong>Razem:</strong> <span>@Model.TotalItems</span>
+            </div>
+        </div>
+    </div>
+
     <div class="table-wrapper">
         <table class="book-table">
             <thead>
@@ -20,19 +44,41 @@ else
                     <th>Tytuł</th>
                     <th>Autor</th>
                     <th>ISBN</th>
-                    <th>Usuń</th>
+                    <th>Stan</th>
+                    <th>Na stanie</th>
+                    <th>Akcje</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var book in Model)
+                @foreach (var item in Model.Items)
                 {
-                    <tr>
-                        <td>@book.Title</td>
-                        <td>@book.Author</td>
-                        <td>@book.ISBN</td>
+                    <tr style="@(item.IsAvailable ? "" : "background-color: #fef2f2;")">
                         <td>
-                            <form method="post" asp-action="Remove" asp-route-id="@book.Id">
-                                <button type="submit">Usuń</button>
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@item.Book.Id" style="text-decoration: none; color: inherit;">
+                                @item.Book.Title
+                            </a>
+                        </td>
+                        <td>@item.Book.Author</td>
+                        <td>@item.Book.ISBN</td>
+                        <td>
+                            @if (item.IsAvailable)
+                            {
+                                <span style="color: #10b981; font-weight: 600;">✓ Dostępna</span>
+                            }
+                            else
+                            {
+                                <span style="color: #ef4444; font-weight: 600;">✗ Niedostępna</span>
+                            }
+                        </td>
+                        <td>
+                            <span style="@(item.Book.Stock > 0 ? "color: #10b981;" : "color: #ef4444;")">
+                                @item.Book.Stock szt.
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" asp-action="Remove" asp-route-id="@item.Book.Id" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn" style="background: #ef4444; padding: 0.5rem 1rem; font-size: 0.875rem;">Usuń</button>
                             </form>
                         </td>
                     </tr>
@@ -41,7 +87,11 @@ else
         </table>
     </div>
 
-    <form method="post" asp-action="Confirm">
-        <button type="submit" class="btn btn-primary">Potwierdź wypożyczenie</button>
-    </form>
+    <div style="margin-top: 2rem; display: flex; gap: 1rem; align-items: center;">
+        <form method="post" asp-action="Confirm" style="display: inline;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary">Potwierdź wypożyczenie</button>
+        </form>
+        <a href="/Books/Index" class="btn" style="background: #6b7280;">Kontynuuj zakupy</a>
+    </div>
 }

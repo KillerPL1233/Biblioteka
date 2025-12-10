@@ -1,0 +1,43 @@
+@model List<Biblioteka.Models.QueueEntry>
+
+@{
+    ViewData["Title"] = "Moje kolejki";
+    Layout = "_Layout";
+}
+
+<h1>Moje kolejki</h1>
+
+@if (Model == null || !Model.Any())
+{
+    <p>Nie jesteś zapisany w żadnej kolejce.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Tytuł</th>
+                <th>Autor</th>
+                <th>Data zapisania</th>
+                <th>Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var queue in Model)
+            {
+                <tr>
+                    <td>@queue.Book.Title</td>
+                    <td>@queue.Book.Author</td>
+                    <td>@queue.EnqueuedAt.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        <form asp-action="LeaveQueue" method="post" style="display: inline;">
+                            <input type="hidden" name="bookId" value="@queue.BookId" />
+                            <button type="submit">Opuść kolejkę</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
