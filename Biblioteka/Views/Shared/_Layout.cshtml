@@ -21,6 +21,7 @@
             <div>
                 <a href="/Home/Index" style="margin-right: 1rem;">@Localizer["Home"]</a>
                 <a href="/Books/Index" style="margin-right: 1rem;">@Localizer["Books"]</a>
+                <a href="/Books/Search" style="margin-right: 1rem;">Wyszukiwarka</a>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <a href="/Cart/Index" style="margin-right: 1rem; position: relative;">
@@ -30,7 +31,8 @@
                     <a href="/Account/MyRentals" style="margin-right: 1rem;">@Localizer["MyRentals"]</a>
                     @if (User.IsInRole("Administrator") || User.IsInRole("Employee"))
                     {
-                        <a href="/Admin" style="margin-right: 1rem; font-weight: 600; color: #dc2626;">@Localizer["AdminPanel"]</a>
+                        var panelLabel = User.IsInRole("Administrator") ? Localizer["AdminPanel"] : Localizer["EmployeePanel"];
+                        <a href="/Admin" style="margin-right: 1rem; font-weight: 600; color: #dc2626;">@panelLabel</a>
                     }
                 }
             </div>

@@ -68,33 +68,118 @@ namespace Biblioteka.Controllers.Admin
         }
 
         [HttpPost]
-        public async Task<IActionResult> MarkReturned(int rentalId)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkWaitingPickup(int id)
         {
             var rental = await _db.Rentals
                 .Include(r => r.Book)
-                .Include(r => r.ApplicationUser)
-                .FirstOrDefaultAsync(r => r.Id == rentalId);
+                .FirstOrDefaultAsync(r => r.Id == id);
 
             if (rental == null)
                 return NotFound();
 
+            if (rental.State != RentalState.InStock)
+            {
+                TempData["Error"] = "Tylko wypożyczenia w magazynie można oznaczyć jako oczekujące.";
+                return RedirectToAction("Index");
+            }
+
+            var settings = await GetSettingsAsync();
+            if (rental.Book.Stock <= 0)
+            {
+                TempData["Error"] = "Brak egzemplarzy w magazynie.";
+                return RedirectToAction("Index");
+            }
+
+            rental.State = RentalState.WaitingPickup;
+            rental.PickupBy = DateTime.Now.AddDays(int.Parse(settings["PickupTimeLimitDays"]));
+            rental.RentedAt = null;
+            rental.DueAt = null;
+            rental.Book.Stock--;
+
+            await _db.SaveChangesAsync();
+            TempData["Success"] = $"Wypożyczenie #{id} oznaczone jako oczekujące na odbiór.";
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkRented(int id)
+        {
+            var rental = await _db.Rentals
+                .Include(r => r.Book)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (rental == null)
+                return NotFound();
+
+            if (rental.State != RentalState.WaitingPickup)
+            {
+                TempData["Error"] = "Tylko wypożyczenia oczekujące na odbiór można oznaczyć jako wypożyczone.";
+                return RedirectToAction("Index");
+            }
+
+            if (rental.Book.Stock <= 0)
+            {
+                TempData["Error"] = "Brak egzemplarzy w magazynie.";
+                return RedirectToAction("Index");
+            }
+
+            var settings = await GetSettingsAsync();
+            rental.State = RentalState.Rented;
+            rental.RentedAt = DateTime.Now;
+            rental.DueAt = rental.RentedAt.Value.AddDays(int.Parse(settings["RentalPeriodDays"]));
+            rental.PickupBy = null;
+
+            await _db.SaveChangesAsync();
+            TempData["Success"] = $"Wypożyczenie #{id} oznaczone jako wypożyczone.";
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkReturned(int id)
+        {
+            var rental = await _db.Rentals
+                .Include(r => r.Book)
+                .Include(r => r.ApplicationUser)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (rental == null)
+                return NotFound();
+
+            if (rental.State != RentalState.Rented)
+            {
+                TempData["Error"] = "Tylko aktywne wypożyczenia można oznaczyć jako zwrócone.";
+                return RedirectToAction("Index");
+            }
+
             rental.State = RentalState.InStock;
             rental.Book.Stock++;
 
-            // Oblicz karę jeśli przetrzymywana
+            var settings = await GetSettingsAsync();
+
             if (rental.DueAt.HasValue && DateTime.Now > rental.DueAt.Value)
             {
-                var settings = await GetSettingsAsync();
                 var daysOverdue = (DateTime.Now - rental.DueAt.Value).Days;
-                var finePerDay = decimal.Parse(settings["FinePerDay"]);
+                var finePerDay = decimal.Parse(settings["FinePerDay"], System.Globalization.CultureInfo.InvariantCulture);
                 rental.FineAmount = daysOverdue * finePerDay;
             }
+            else
+            {
+                rental.FineAmount = null;
+            }
+
+            rental.RentedAt = null;
+            rental.DueAt = null;
+            rental.PickupBy = null;
 
             await _db.SaveChangesAsync();
 
             // Przetwórz kolejkę dla tej książki
             await ProcessQueueForBook(rental.BookId);
 
+            TempData["Success"] = $"Wypożyczenie #{id} oznaczone jako zwrócone.";
             return RedirectToAction("Index");
         }
 
@@ -138,6 +223,7 @@ namespace Biblioteka.Controllers.Admin
                     PickupBy = DateTime.Now.AddDays(int.Parse(settings["PickupTimeLimitDays"]))
                 };
 
+                nextInQueue.Book.Stock--;
                 _db.Rentals.Add(rental);
                 _db.QueueEntries.Remove(nextInQueue);
                 await _db.SaveChangesAsync();

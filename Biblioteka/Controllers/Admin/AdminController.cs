@@ -26,7 +26,8 @@ namespace Biblioteka.Controllers.Admin
                 PendingApprovals = await _db.Users.CountAsync(u => !u.IsApproved),
                 ActiveRentals = await _db.Rentals.CountAsync(r => r.State == RentalState.Rented),
                 WaitingPickup = await _db.Rentals.CountAsync(r => r.State == RentalState.WaitingPickup),
-                OverdueRentals = await _db.Rentals.CountAsync(r => r.State == RentalState.Rented && r.DueAt.HasValue && r.DueAt.Value < DateTime.Now)
+                OverdueRentals = await _db.Rentals.CountAsync(r => r.State == RentalState.Rented && r.DueAt.HasValue && r.DueAt.Value < DateTime.Now),
+                IsAdministrator = User.IsInRole("Administrator")
             };
 
             return View(stats);
@@ -42,6 +43,7 @@ namespace Biblioteka.Controllers.Admin
         public int ActiveRentals { get; set; }
         public int WaitingPickup { get; set; }
         public int OverdueRentals { get; set; }
+        public bool IsAdministrator { get; set; }
     }
 }
 

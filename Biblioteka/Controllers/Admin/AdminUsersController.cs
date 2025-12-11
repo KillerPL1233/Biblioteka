@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Biblioteka.Controllers.Admin
 {
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Administrator,Employee")]
     public class AdminUsersController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -35,6 +35,7 @@ namespace Biblioteka.Controllers.Admin
         }
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Approve(string userId)
         {
             var user = await _userManager.FindByIdAsync(userId);
@@ -48,6 +49,7 @@ namespace Biblioteka.Controllers.Admin
         }
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Reject(string userId)
         {
             var user = await _userManager.FindByIdAsync(userId);
@@ -61,6 +63,7 @@ namespace Biblioteka.Controllers.Admin
         }
 
         [HttpGet]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> ManageEmployees()
         {
             var employees = await _userManager.GetUsersInRoleAsync("Employee");
@@ -68,12 +71,14 @@ namespace Biblioteka.Controllers.Admin
         }
 
         [HttpGet]
+        [Authorize(Roles = "Administrator")]
         public IActionResult AddEmployee()
         {
             return View();
         }
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddEmployee(AddEmployeeViewModel model)
         {
@@ -102,11 +107,65 @@ namespace Biblioteka.Controllers.Admin
             return View(model);
         }
 
+        [HttpGet]
+        [Authorize(Roles = "Administrator")]
+        public async Task<IActionResult> EditEmployee(string userId)
+        {
+            if (string.IsNullOrEmpty(userId))
+                return NotFound();
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || !await _userManager.IsInRoleAsync(user, "Employee"))
+                return NotFound();
+
+            var model = new EditEmployeeViewModel
+            {
+                Id = user.Id,
+                Email = user.Email ?? string.Empty,
+                FirstName = user.FirstName,
+                LastName = user.LastName
+            };
+
+            return View(model);
+        }
+
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditEmployee(EditEmployeeViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByIdAsync(model.Id);
+            if (user == null || !await _userManager.IsInRoleAsync(user, "Employee"))
+                return NotFound();
+
+            user.Email = model.Email;
+            user.UserName = model.Email;
+            user.FirstName = model.FirstName;
+            user.LastName = model.LastName;
+
+            var result = await _userManager.UpdateAsync(user);
+            if (result.Succeeded)
+                return RedirectToAction("ManageEmployees");
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Administrator")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveEmployee(string userId)
         {
+            if (string.IsNullOrEmpty(userId))
+                return NotFound();
+
             var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
+            if (user == null || !await _userManager.IsInRoleAsync(user, "Employee"))
                 return NotFound();
 
             await _userManager.RemoveFromRoleAsync(user, "Employee");

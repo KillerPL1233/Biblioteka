@@ -1,12 +1,40 @@
-@using Microsoft.Extensions.Localization
+@using Biblioteka.ViewModels.Home
 @inject IStringLocalizer<Biblioteka.Resources.SharedResource> Localizer
 
 @{
     ViewData["Title"] = Localizer["Home"];
     Layout = "_Layout";
+    var announcementModel = ViewBag.AnnouncementModel as CreateAnnouncementViewModel ?? new CreateAnnouncementViewModel();
 }
 
 <h1>@Localizer["Welcome"]</h1>
+
+@if (User.IsInRole("Administrator") || User.IsInRole("Employee"))
+{
+    <section style="margin: 2rem 0; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;">
+        <h2>Dodaj komunikat</h2>
+        <form asp-action="AddAnnouncement" method="post" style="display: grid; gap: 1rem;">
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+            <div>
+                <label for="Title">Tytuł</label>
+                <input id="Title" name="Title" value="@announcementModel.Title" style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;" />
+            </div>
+            <div>
+                <label for="Content">Treść</label>
+                <textarea id="Content" name="Content" rows="4" style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;">@announcementModel.Content</textarea>
+            </div>
+            <label style="display:flex;align-items:center;gap:0.5rem;">
+                <input type="hidden" name="IsActive" value="false" />
+                <input id="IsActive" name="IsActive" type="checkbox" value="true" @(announcementModel.IsActive ? "checked" : string.Empty) />
+                Widoczny natychmiast
+            </label>
+            <div>
+                <button type="submit" class="btn">Opublikuj komunikat</button>
+            </div>
+        </form>
+    </section>
+}
 
 @if (ViewBag.Messages != null && ((List<Biblioteka.Models.Message>)ViewBag.Messages).Any())
 {
@@ -20,6 +48,23 @@
         }
     </div>
 }
+
+<section style="margin-bottom: 2rem;">
+    <h2>Wyszukiwarka z operatorami</h2>
+    <p style="color: #6b7280;">Użyj operatorów logicznych, aby zawęzić wyniki (np. <strong>AI AND security</strong>, <strong>history OR biography</strong>, <strong>NOT horror</strong>).</p>
+    <form asp-controller="Books" asp-action="Search" method="get" style="display: grid; gap: 1rem;">
+        <input type="text" name="query" placeholder="Tytuł, autor, ISBN..." style="padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;" required />
+        <select name="operatorType" style="padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; max-width: 240px;">
+            <option value="AND">AND – wszystkie słowa</option>
+            <option value="OR">OR – dowolne słowo</option>
+            <option value="NOT">NOT – wyklucz słowa</option>
+        </select>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+            <button type="submit" class="btn">Szukaj</button>
+            <a asp-controller="Books" asp-action="Search" class="btn btn-secondary">Pełny moduł wyszukiwania</a>
+        </div>
+    </form>
+</section>
 
 @if (ViewBag.NewBooks != null && ((List<Biblioteka.Models.Book>)ViewBag.NewBooks).Any())
 {
@@ -47,3 +92,7 @@
 </div>
 
 <a asp-controller="Books" asp-action="Index" class="btn">@Localizer["BrowseBooks"]</a>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

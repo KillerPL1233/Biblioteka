@@ -2,9 +2,10 @@
 @using Biblioteka.Models
 
 @{
-    ViewData["Title"] = "Zarządzanie użytkownikami";
+    ViewData["Title"] = User.IsInRole("Administrator") ? "Panel administracyjny" : "Panel pracownika";
     Layout = "_Layout";
     var userRoles = ViewBag.UserRoles as Dictionary<string, IList<string>> ?? new Dictionary<string, IList<string>>();
+    var isAdmin = User.IsInRole("Administrator");
 }
 
 <link rel="stylesheet" href="~/css/admin.css" />
@@ -13,7 +14,10 @@
     <div class="admin-header">
         <h1>Zarządzanie użytkownikami</h1>
         <div class="admin-actions">
-            <a asp-action="ManageEmployees" class="btn">Zarządzaj pracownikami</a>
+            @if (isAdmin)
+            {
+                <a asp-action="ManageEmployees" class="btn">Zarządzaj pracownikami</a>
+            }
             <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">Powrót do panelu</a>
         </div>
     </div>
@@ -79,22 +83,29 @@
                             }
                         </td>
                         <td>
-                            <div class="action-buttons">
-                                @if (!user.IsApproved)
-                                {
-                                    <form asp-action="Approve" asp-route-userId="@user.Id" method="post" style="display: inline;">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="action-btn action-btn-edit">Zatwierdź</button>
-                                    </form>
-                                }
-                                else
-                                {
-                                    <form asp-action="Reject" asp-route-userId="@user.Id" method="post" style="display: inline;">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="action-btn action-btn-delete">Cofnij zatwierdzenie</button>
-                                    </form>
-                                }
-                            </div>
+                            @if (isAdmin)
+                            {
+                                <div class="action-buttons">
+                                    @if (!user.IsApproved)
+                                    {
+                                        <form asp-action="Approve" asp-route-userId="@user.Id" method="post" style="display: inline;">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="action-btn action-btn-edit">Zatwierdź</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Reject" asp-route-userId="@user.Id" method="post" style="display: inline;">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="action-btn action-btn-delete">Cofnij zatwierdzenie</button>
+                                        </form>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span style="color: #9ca3af;">Brak uprawnień</span>
+                            }
                         </td>
                     </tr>
                 }

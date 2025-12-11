@@ -1,0 +1,75 @@
+@model IEnumerable<Biblioteka.Models.ApplicationUser>
+@using Biblioteka.Models
+
+@{
+    ViewData["Title"] = "Zarządzanie pracownikami";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Zarządzanie pracownikami</h1>
+        <div class="admin-actions">
+            <a asp-action="AddEmployee" class="btn">Dodaj pracownika</a>
+            <a asp-action="Index" class="btn btn-secondary">Powrót</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-error">@TempData["Error"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <p>Brak pracowników przypisanych do roli.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Imię i nazwisko</th>
+                    <th>Status</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in Model)
+                {
+                    <tr>
+                        <td><strong>@employee.Email</strong></td>
+                        <td>@employee.FirstName @employee.LastName</td>
+                        <td>
+                            @if (employee.IsApproved)
+                            {
+                                <span class="badge badge-success">Aktywny</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-warning">Oczekuje</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-action="EditEmployee" asp-route-userId="@employee.Id" class="action-btn action-btn-edit">Edytuj</a>
+                                <form asp-action="RemoveEmployee" asp-route-userId="@employee.Id" method="post" style="display: inline;" onsubmit="return confirm('Czy na pewno chcesz usunąć pracownika?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="action-btn action-btn-delete">Usuń</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

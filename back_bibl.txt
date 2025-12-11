@@ -1,0 +1,40 @@
+Biblioteka – opis backendu
+
+Stos technologiczny:
+- ASP.NET Core 9.0 (MVC) z Razor Views
+- Entity Framework Core dla dostępu do danych
+- SQL Server jako domyślna baza danych
+- ASP.NET Identity do autoryzacji i zarządzania użytkownikami
+
+Warstwa danych:
+- DbContext: LibraryDbContext zarządza encjami (Book, Rental, QueueEntry, Message, SystemSetting, Category, Cart, ApplicationUser itp.) oraz relacjami między nimi.
+- Migracje EF Core utrzymują schemat (np. tabela Messages dla komunikatów, Rentals dla wypożyczeń, QueueEntries dla kolejek oczekujących).
+- SystemSettings przechowuje parametry konfiguracyjne (limity wypożyczeń, czas odbioru, kary dzienne itp.), odczytywane dynamicznie przez kontrolery administracyjne.
+
+Warstwa logiki i usług:
+- Kontrolery są pogrupowane według obszarów (Account, Admin, Books, Cart, Home, Queue). Każdy odpowiada za konkretne przypadki użycia.
+- AdminUsersController obsługuje CRUD pracowników z rolą "Employee" oraz proces zatwierdzania kont.
+- AdminRentalsController zarządza cyklem życia wypożyczeń (WaitingPickup → Rented → InStock), naliczaniem kar, aktualizacją stanów magazynowych oraz kolejką oczekujących.
+- HomeController agreguje dane strony głównej i pozwala administratorom/pracownikom publikować komunikaty (z obsługą braku tabeli Messages).
+- BooksController realizuje wyszukiwanie, listowanie i szczegóły książek, a QueueController obsługuje zapisy do kolejki na brakujące tytuły.
+- CartController zarządza koszykiem rezerwacji czytelnika.
+- Serwis EmailNotificationService implementuje IEmailService i wysyła powiadomienia (np. o dostępności książki) korzystając z konfiguracji SMTP.
+
+Bezpieczeństwo i role:
+- ASP.NET Identity integruje się z ApplicationUser (rozszerzeniem IdentityUser) dodając pola FirstName, LastName, IsApproved.
+- Role: "Administrator" (pełny dostęp), "Employee" (dostęp ograniczony do panelu pracownika i wybranych akcji), użytkownik standardowy (brak roli).
+- Atrybuty [Authorize] zabezpieczają kontrolery/akcje. Przykład: AdminUsersController dostępny tylko dla Administratorów, AdminRentalsController dla Administratorów i Pracowników.
+
+Procesy biznesowe:
+- Zmiana stanów wypożyczenia aktualizuje pola czasowe (RequestedAt, RentedAt, DueAt, PickupBy) i stany magazynu.
+- Kolejka oczekujących: po zwrocie egzemplarza przetwarzany jest najstarszy wpis; tworzony jest nowy rekord Rental z automatyczną wysyłką e-mail.
+- Komunikaty (Messages) mają pola Title, Content, DisplayOrder, IsActive, ExpiresAt; formularz na stronie głównej umożliwia ich publikację.
+- Formularze korzystają z walidacji serwerowej (DataAnnotations) i klienta (_ValidationScriptsPartial).
+
+Obsługa błędów i odporność:
+- Kluczowe akcje zawierają bloki try/catch na SqlException 208 (brak tabeli), zwracając komunikaty w TempData.
+- TempData i ModelState zapewniają feedback użytkownikowi na widokach.
+
+Testowanie i uruchamianie:
+- Projekt buduje się poleceniem `dotnet build` (w razie zablokowanych dll można użyć `dotnet build -o build_output`).
+- Brak gotowych testów automatycznych; zalecane dodanie E2E (np. Playwright) pokrywających scenariusze publikacji komunikatu, zarządzania pracownikami i cyklu wypożyczeń.
